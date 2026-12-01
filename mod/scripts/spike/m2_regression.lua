@@ -174,7 +174,6 @@ core.register("m2_regression", {
     -- ============ SECTION 6: async tower + tavern outcomes ============
     ctx.after(9000, phase(function()
       if not (hall.valid and tower.valid and house.valid) then return finish() end
-      local hrec = c.houses and c.houses[house.unit_number]
       local tower_left = tower.get_inventory(defines.inventory.crafter_output).get_item_count("colony-water")
       -- Key invariant: water came from tower, not hall. sat.water may be false at check time if tower emptied
       -- this eval; the no-haul invariant is the regression signal.

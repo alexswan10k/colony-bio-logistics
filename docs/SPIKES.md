@@ -17,6 +17,7 @@ After a run: `scripts/collect-results.sh`, then `scripts/post-results.sh spike-r
 | s08_registry | #8 | `/spike run s08_registry 5000 10` | open ground; then open machines, blueprint | gui.relative coverage, blueprint tags, dispatcher cost |
 | s10_work | #10 | `/spike run s10_work` | on ore, next to trees | tree/ore/pollution/ghost API |
 | s11_biters | #11 | `/spike run s11_biters 10 20 0` then `... 1` (flee) | open ground | Civilian vulnerability, evolution |
+| s11_evolution_diag | #11 | `scripts/headless-spike.sh s11_evolution_diag` | anywhere (headless ok) | Pollution->evolution gates: map settings, pollutant type, immediate vs 600-tick readback, set_evolution_factor_by_pollution escape hatch; evidence for the inconclusive s11 result |
 | s12_wildlife | #79 | `TICKS=1800 scripts/headless-spike.sh s12_wildlife` | flat | Docile game on its own force, commanded ranged hunt, `ev.cause` credit, wander |
 | s13_science | #19 | `TICKS=1200 scripts/headless-spike.sh s13_science` | anywhere (headless ok) | Lab input whitelist, spoilage into `lab_trash`, staffing power control, tech progress |
 | s01_units | #1 | `/spike run s01_units 300 60`, then `... 300 60 5` (biters); repeat with startup setting *colonist without attack_parameters* | forest | Colonist representation: go/no-go |
@@ -37,7 +38,7 @@ After a run: `scripts/collect-results.sh`, then `scripts/post-results.sh spike-r
 
 Suggested order (fast→slow, riskiest first): s01, s02, s05, s09, s08, s07, s03, s04, s06, s10, s11.
 UPS: save a map after spawning with `/spike run s01_units 300 600`, then `scripts/benchmark.sh <save> 3600` with/without the mod.
-Headless (no player; no terrain-dependent spikes): `scripts/headless-spike.sh s05_pod s09_crates s04_platform`.
+Headless (no player; no terrain-dependent spikes): `scripts/headless-spike.sh s05_pod s09_crates s04_platform s11_evolution_diag`.
 
 ## Not code-spikes
 - #13 art: see `docs/ART.md`. #14 multiplayer/determinism: `scripts/lint-determinism.sh` + CI; MP test = host a LAN game, join from 2nd client, run `/spike run s08_registry`.

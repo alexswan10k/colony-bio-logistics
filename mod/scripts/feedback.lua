@@ -56,8 +56,11 @@ local function house_status(h, colony)
   elseif r.key == "house-lacking" then
     return r, {"colony-status." .. r.key, need(r.args[1])}
   end
-  local key = (r.key == "house-ok" and h.inspired) and "house-ok-inspired" or r.key
-  return r, {"colony-status." .. key, r.args[1], r.args[2]}
+  if r.key == "house-ok" and h.inspired then
+    local pct = math.floor(((h.inspiration_quality or 1.25) - 1) * 100 + 0.5)
+    return r, {"colony-status.house-ok-inspired", r.args[1], r.args[2], pct}
+  end
+  return r, {"colony-status." .. r.key, r.args[1], r.args[2]}
 end
 
 local function hut_status(colony, h, stock, haul_rank)

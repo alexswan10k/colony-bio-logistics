@@ -45,4 +45,11 @@ describe("inspiration / research speed rule (#48 slice A)", function()
     eq(ins.work_ticks(480, 1.25), 384)   -- exactly recreation.work_ticks(480, true)
     eq(ins.work_ticks(100, nil), 100)
   end)
+
+  it("inspiration speed bonus percent matches the quality shown to players", function()
+    local function pct(quality) return math.floor(((quality or 1.25) - 1) * 100 + 0.5) end
+    eq(pct(ins.TAVERN), 25)
+    eq(pct(ins.THEATRE), 50)
+    eq(pct(nil), 25)   -- defensive default: tavern-quality
+  end)
 end)

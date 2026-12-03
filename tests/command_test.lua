@@ -145,6 +145,7 @@ describe("command whistle (order precedence, #58)", function()
     truthy(command.label_for(command.ORDERS.MOVE):find("moving", 1, true))
     truthy(command.label_for(command.ORDERS.ATTACK):find("attacking", 1, true))
     truthy(command.label_for(command.ORDERS.ATTACK_MOVE):find("attacking", 1, true))
+    truthy(command.label_for(command.ORDERS.STOP):find("stopped", 1, true))
   end)
 end)
 

@@ -127,6 +127,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.after_completion({state = "working"}, "success", 0), "keep")
   end)
 
+  it("is_commanded reports only the commanded lease state", function()
+    eq(command.is_commanded({state = "commanded"}), true)
+    eq(command.is_commanded({state = "idle"}), false)
+    eq(command.is_commanded({state = "working"}), false)
+    eq(command.is_commanded(nil), false)
+  end)
+
   it("disconnect cleanup drops one player's selection/markers and releases only their leases", function()
     local data = {selection = {[1] = {4, 7}, [2] = {9}},
       markers = {[1] = {"a"}, [2] = {"b"}}, owner = {[4] = 1, [7] = 1, [9] = 2}}

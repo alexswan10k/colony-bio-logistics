@@ -187,6 +187,17 @@ describe("command whistle death cleanup (#58)", function()
     eq(command.forget_unit(data, 5).changed[2], nil)
   end)
 
+  it("drops lease/owner even when the dead unit is in no player's selection", function()
+    local data = {selection = {[1] = {4}}, owner = {[4] = 1, [7] = 2}, leased = {[4] = true, [7] = true}}
+    local out = command.forget_unit(data, 7)
+    eq(table.concat(out.selection[1], ","), "4")
+    eq(next(out.changed), nil)
+    eq(out.owner[7], nil)
+    eq(out.leased[7], nil)
+    eq(out.owner[4], 1)
+    eq(out.leased[4], true)
+  end)
+
   it("is a no-op for nil data and an absent unit number", function()
     eq(next(command.forget_unit(nil, 1).selection), nil)
     eq(next(command.forget_unit(nil, 1).owner), nil)

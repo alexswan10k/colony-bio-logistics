@@ -137,6 +137,15 @@ describe("militia damage model", function()
     eq(have, 2)
     eq(target, 3)
   end)
+
+  it("gear_wanted returns nil when stock and inflight already cover wants", function()
+    local item, deficit, have, target = militia.gear_wanted({["colony-arrow"] = 15},
+      {["colony-arrow"] = 5}, {{item = "colony-arrow", count = 20}})
+    eq(item, nil)
+    eq(deficit, nil)
+    eq(have, nil)
+    eq(target, nil)
+  end)
 end)
 
 describe("militia job + integration registration", function()

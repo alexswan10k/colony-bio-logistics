@@ -100,6 +100,15 @@ describe("militia damage model", function()
     local i2, d2 = militia.gear_wanted({["colony-arrow"] = 15}, stock)
     truthy(i2 == nil or d2 > 0)
   end)
+
+  it("gear_wanted honours a custom wants list", function()
+    local item, deficit, have, target = militia.gear_wanted({["colony-rifle"] = 1},
+      {["colony-rifle"] = 1}, {{item = "colony-rifle", count = 3}, {item = "pistol", count = 1}})
+    eq(item, "colony-rifle")
+    eq(deficit, 1)
+    eq(have, 2)
+    eq(target, 3)
+  end)
 end)
 
 describe("militia job + integration registration", function()

@@ -91,6 +91,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.abort_intents({state = "to_tower", job = "guard"}).release_patrol, false)
   end)
 
+  it("abort intents carry gear data regardless of job", function()
+    local gear = {weapon = "colony-bow", ammo_count = 2}
+    local intents = command.abort_intents({state = "working", job = "mine", gear = gear})
+    eq(intents.gear, gear)
+    eq(intents.release_gear_claim, false)
+  end)
+
   it("MOVE plans go_to_location with no distraction and a lease", function()
     local r = command.plan({12, 3}, command.ORDERS.MOVE, {position = {x = 5, y = -2}}, 1000,
       {colonies = {[12] = 2, [3] = 2}, jobs = {[12] = "haul", [3] = "chop"}, owner = 1})

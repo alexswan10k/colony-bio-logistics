@@ -35,6 +35,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(table.concat(command.to_list(nil), ","), "")
     eq(table.concat(command.to_list({[3] = true, [1] = true}), ","), "1,3")
     eq(table.concat(command.to_list({5, 2, 2, 9}), ","), "2,5,9")
+    eq(table.concat(command.to_list({{un = 7}, {un = 4}, {un = 7}}), ","), "4,7")
   end)
 
   it("accepts the storage map form and caps at MAX_SELECT without aliasing", function()

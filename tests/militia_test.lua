@@ -86,6 +86,12 @@ describe("militia damage model", function()
     eq(militia.best_gear({}), nil)
   end)
 
+  it("best_gear defaults quality to normal when missing from quality map", function()
+    local w, q = militia.best_gear({["pistol"] = 1}, {})
+    eq(w, "pistol")
+    eq(q, "normal")
+  end)
+
   it("spend: rifle wears (returns itself), guns spend a magazine every 10, bow spends arrows", function()
     local w, spent = militia.spend({weapon = "colony-rifle", uses = 0})
     eq(w, "colony-rifle"); eq(spent, "colony-rifle")

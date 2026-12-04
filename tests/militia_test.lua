@@ -50,6 +50,8 @@ describe("militia damage model", function()
     truthy(d2 > 0); eq(t2, "physical"); eq(a2, "colony-arrow")
     local d3, _, a3 = militia.outgoing("pistol", "normal")
     truthy(d3 > 0); eq(a3, "firearm-magazine")
+    local d4, t4, a4 = militia.outgoing("submachine-gun", "normal")
+    truthy(d4 > 0); eq(t4, "physical"); eq(a4, "firearm-magazine")
   end)
 
   it("quality scales outgoing damage; unknown weapon deals none", function()

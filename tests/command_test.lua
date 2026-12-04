@@ -133,6 +133,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.distraction, "none")
   end)
 
+  it("command_for accepts destination when position is absent", function()
+    local cmd = command.command_for(command.ORDERS.MOVE, {destination = {x = 3, y = -4}})
+    eq(cmd.kind, "go_to_location")
+    eq(cmd.destination.x, 3)
+    eq(cmd.destination.y, -4)
+  end)
+
   it("plan is deterministic and returns fresh tables", function()
     local a = command.plan({5, 2}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 7)
     local b = command.plan({2, 5}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 7)

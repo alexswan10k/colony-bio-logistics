@@ -31,6 +31,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(table.concat(command.select({1, 5}, {9}, "clear"), ","), "")
   end)
 
+  it("to_list normalizes nil, map and array forms deterministically", function()
+    eq(table.concat(command.to_list(nil), ","), "")
+    eq(table.concat(command.to_list({[3] = true, [1] = true}), ","), "1,3")
+    eq(table.concat(command.to_list({5, 2, 2, 9}), ","), "2,5,9")
+  end)
+
   it("accepts the storage map form and caps at MAX_SELECT without aliasing", function()
     local current = {[8] = true, [3] = true}
     local out = command.select(current, {[3] = true, [11] = true}, "add")

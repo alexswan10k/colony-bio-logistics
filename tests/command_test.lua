@@ -163,6 +163,14 @@ describe("command whistle (order precedence, #58)", function()
     eq(next(r.commands), nil)
   end)
 
+  it("plan defaults missing context to idle job with no colony or owner", function()
+    local r = command.plan({7}, command.ORDERS.MOVE, {position = {x = 1, y = 2}}, 5)
+    eq(r.states[7].job, "idle")
+    eq(r.states[7].colony_id, nil)
+    eq(r.states[7].lease_owner, nil)
+    eq(r.states[7].until_tick, 5 + command.LEASE_TICKS)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

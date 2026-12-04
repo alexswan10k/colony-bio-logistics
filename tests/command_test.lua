@@ -139,6 +139,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.after_completion(st, "in_progress", 99), "keep")
     eq(command.after_completion(st, "in_progress", 100), "release_to_work")
     eq(command.after_completion(st, "deleted", 99), "release_to_work")
+    eq(command.after_completion(st, "in_progress", nil), "keep")
     eq(command.after_completion({state = "working"}, "success", 0), "keep")
   end)
 

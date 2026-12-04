@@ -72,6 +72,14 @@ describe("command whistle (order precedence, #58)", function()
     end
   end)
 
+  it("patrol intents flag route release", function()
+    for _, state in ipairs({"patrolling", "patrol-engage"}) do
+      local intents = command.abort_intents({state = state, job = "militia"})
+      eq(intents.release_patrol, true, state)
+    end
+    eq(command.abort_intents({state = "to_tower", job = "guard"}).release_patrol, false)
+  end)
+
   it("MOVE plans go_to_location with no distraction and a lease", function()
     local r = command.plan({12, 3}, command.ORDERS.MOVE, {position = {x = 5, y = -2}}, 1000,
       {colonies = {[12] = 2, [3] = 2}, jobs = {[12] = "haul", [3] = "chop"}, owner = 1})

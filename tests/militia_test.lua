@@ -91,6 +91,13 @@ describe("militia damage model", function()
     eq(arrow, "colony-arrow")
   end)
 
+  it("spend returns no weapon or ammo for nil gear", function()
+    local w, spent, ammo_count = militia.spend(nil)
+    eq(w, nil)
+    eq(spent, nil)
+    eq(ammo_count, 0)
+  end)
+
   it("gear_wanted returns the biggest deficit, accounts for inflight, and never mutates inputs", function()
     local stock, inflight = {["colony-rifle"] = 1, ["colony-arrow"] = 5}, {}
     local before_stock, before_inflight = stock["colony-rifle"], inflight["colony-rifle"]

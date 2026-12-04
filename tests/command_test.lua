@@ -107,6 +107,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.commands[2].kind, "stop")
   end)
 
+  it("command_for falls back to stop for unknown kinds", function()
+    local cmd = command.command_for("not-an-order", {position = {x = 1, y = 2}})
+    eq(cmd.kind, "stop")
+    eq(cmd.ticks_to_wait, 0)
+    eq(cmd.distraction, "none")
+  end)
+
   it("plan is deterministic and returns fresh tables", function()
     local a = command.plan({5, 2}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 7)
     local b = command.plan({2, 5}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 7)

@@ -141,6 +141,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(b.commands[2].destination.x, 1, "plans must not share command tables")
   end)
 
+  it("plan returns empty tables for nil selection", function()
+    local r = command.plan(nil, command.ORDERS.MOVE, {position = {x = 0, y = 0}}, 10)
+    eq(next(r.states), nil)
+    eq(next(r.commands), nil)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

@@ -200,6 +200,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.is_commanded(nil), false)
   end)
 
+  it("is_colony_unit accepts only colonist and militia names", function()
+    eq(command.is_colony_unit("colony-colonist"), true)
+    eq(command.is_colony_unit("colony-militia"), true)
+    eq(command.is_colony_unit("small-biter"), false)
+    eq(command.is_colony_unit(nil), false)
+  end)
+
   it("disconnect cleanup drops one player's selection/markers and releases only their leases", function()
     local data = {selection = {[1] = {4, 7}, [2] = {9}},
       markers = {[1] = {"a"}, [2] = {"b"}}, owner = {[4] = 1, [7] = 1, [9] = 2}}

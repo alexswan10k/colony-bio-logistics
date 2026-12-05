@@ -125,6 +125,13 @@ describe("militia damage model", function()
     eq(ammo_count, 0)
   end)
 
+  it("spend treats missing ammo_count as zero for magazine weapons", function()
+    local w, spent, ammo_count = militia.spend({weapon = "pistol"})
+    eq(w, "pistol")
+    eq(spent, nil)
+    eq(ammo_count, 1)
+  end)
+
   it("spend passes through unknown weapons without consuming ammo", function()
     local w, spent, ammo_count = militia.spend({weapon = "bogus-weapon", ammo_count = 3})
     eq(w, "bogus-weapon")

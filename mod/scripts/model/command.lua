@@ -218,19 +218,15 @@ function M.drop_player(data, pi)
   for idx, marks in pairs(data.markers or {}) do
     if idx ~= pi then out.markers[idx] = marks end
   end
-  local released
+  local released = out.released
   for un, owner in pairs(data.owner or {}) do
     if owner == pi then
-      released = released or {}
       released[#released + 1] = un
     else
       out.owner[un] = owner
     end
   end
-  if released then
-    table.sort(released)
-    out.released = released
-  end
+  if #released > 0 then table.sort(released) end
   return out
 end
 

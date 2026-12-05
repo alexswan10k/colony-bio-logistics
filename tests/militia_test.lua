@@ -140,6 +140,13 @@ describe("militia damage model", function()
     eq(ammo_count, 0)
   end)
 
+  it("spend increments bow ammo_count without magazine reset", function()
+    local w, spent, ammo_count = militia.spend({weapon = "colony-bow", ammo_count = 4})
+    eq(w, "colony-bow")
+    eq(spent, "colony-arrow")
+    eq(ammo_count, 5)
+  end)
+
   it("spend passes through unknown weapons without consuming ammo", function()
     local w, spent, ammo_count = militia.spend({weapon = "bogus-weapon", ammo_count = 3})
     eq(w, "bogus-weapon")

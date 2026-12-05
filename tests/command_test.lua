@@ -12,6 +12,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.commandable({state = "idle"}, {is_commuter = true}), false)
     eq(command.commandable({state = "idle"}, {driving = true}), false)
     eq(command.commandable(nil, {alarm_covers = true}), true, "a colonist with no state is idle")
+    eq(command.commandable({}, {}), true, "empty state table is treated as idle")
   end)
 
   it("orders idle and ordinary work trips, including guards and hunters", function()

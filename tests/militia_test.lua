@@ -95,6 +95,12 @@ describe("militia damage model", function()
     eq(q, "normal")
   end)
 
+  it("best_gear ignores weapons not in preference list", function()
+    local w, q = militia.best_gear({["laser-gun"] = 5}, {["laser-gun"] = "legendary"})
+    eq(w, nil)
+    eq(q, nil)
+  end)
+
   it("spend: rifle wears (returns itself), guns spend a magazine every 10, bow spends arrows", function()
     local w, spent = militia.spend({weapon = "colony-rifle", uses = 0})
     eq(w, "colony-rifle"); eq(spent, "colony-rifle")

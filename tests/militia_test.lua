@@ -132,6 +132,13 @@ describe("militia damage model", function()
     eq(ammo_count, 1)
   end)
 
+  it("spend resets over-threshold magazine count", function()
+    local w, spent, ammo_count = militia.spend({weapon = "submachine-gun", ammo_count = 12})
+    eq(w, "submachine-gun")
+    eq(spent, "firearm-magazine")
+    eq(ammo_count, 0)
+  end)
+
   it("spend passes through unknown weapons without consuming ammo", function()
     local w, spent, ammo_count = militia.spend({weapon = "bogus-weapon", ammo_count = 3})
     eq(w, "bogus-weapon")

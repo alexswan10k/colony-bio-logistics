@@ -192,6 +192,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.after_completion(st, "in_progress", nil), "keep")
     eq(command.after_completion({state = "working"}, "success", 0), "keep")
     eq(command.expired({state = "working", until_tick = 0}, 999), false)
+    eq(command.expired({state = "commanded"}, 0), true)
     eq(command.after_completion(nil, "success", 0), "keep")
   end)
 

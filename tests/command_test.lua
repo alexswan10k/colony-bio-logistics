@@ -160,6 +160,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.radius, 1.5)
   end)
 
+  it("command_for attack with nil target has no target_un", function()
+    local cmd = command.command_for(command.ORDERS.ATTACK, nil)
+    eq(cmd.kind, "attack")
+    eq(cmd.target_un, nil)
+    eq(cmd.distraction, "none")
+  end)
+
   it("plan is deterministic and returns fresh tables", function()
     local a = command.plan({5, 2}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 7)
     local b = command.plan({2, 5}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 7)

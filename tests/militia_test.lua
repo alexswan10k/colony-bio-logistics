@@ -101,6 +101,12 @@ describe("militia damage model", function()
     eq(q, nil)
   end)
 
+  it("best_gear returns nil for nil counts", function()
+    local w, q = militia.best_gear(nil)
+    eq(w, nil)
+    eq(q, nil)
+  end)
+
   it("spend: rifle wears (returns itself), guns spend a magazine every 10, bow spends arrows", function()
     local w, spent, ammo_count = militia.spend({weapon = "colony-rifle", uses = 0, ammo_count = 3})
     eq(w, "colony-rifle"); eq(spent, "colony-rifle"); eq(ammo_count, 3)

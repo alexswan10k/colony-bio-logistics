@@ -324,6 +324,12 @@ describe("command whistle death cleanup (#58)", function()
     eq(next(out.changed), nil)
   end)
 
+  it("forget_unit dedupes duplicate selection entries when removing a unit", function()
+    local out = command.forget_unit({selection = {[1] = {5, 7, 7, 9}}}, 7)
+    eq(table.concat(out.selection[1], ","), "5,9")
+    eq(table.concat(out.changed, ","), "1")
+  end)
+
   it("is a no-op for nil data and an absent unit number", function()
     eq(next(command.forget_unit(nil, 1).selection), nil)
     eq(next(command.forget_unit(nil, 1).owner), nil)

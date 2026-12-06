@@ -167,6 +167,13 @@ describe("militia damage model", function()
     eq(ammo_count, 3)
   end)
 
+  it("spend defaults missing ammo_count to zero for wear weapons", function()
+    local w, spent, ammo_count = militia.spend({weapon = "colony-rifle"})
+    eq(w, "colony-rifle")
+    eq(spent, "colony-rifle")
+    eq(ammo_count, 0)
+  end)
+
   it("gear_wanted returns the biggest deficit, accounts for inflight, and never mutates inputs", function()
     local stock, inflight = {["colony-rifle"] = 1, ["colony-arrow"] = 5}, {}
     local before_stock, before_inflight = stock["colony-rifle"], inflight["colony-rifle"]

@@ -194,6 +194,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(next(r.commands), nil)
   end)
 
+  it("plan dedupes duplicate selection entries", function()
+    local r = command.plan({5, 5, 2}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 0)
+    eq(table.concat(command.to_list(r.states), ","), "2,5")
+    eq(r.commands[5].kind, "go_to_location")
+    eq(r.commands[2].kind, "go_to_location")
+  end)
+
   it("plan defaults missing context to idle job with no colony or owner", function()
     local r = command.plan({7}, command.ORDERS.MOVE, {position = {x = 1, y = 2}}, 5)
     eq(r.states[7].job, "idle")

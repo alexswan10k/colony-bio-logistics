@@ -215,6 +215,12 @@ describe("militia damage model", function()
     eq(item, nil)
     eq(deficit, nil)
   end)
+
+  it("gear_wanted ignores overstocked wants", function()
+    local item, deficit = militia.gear_wanted(nil, {["pistol"] = 5}, {{item = "pistol", count = 1}})
+    eq(item, nil)
+    eq(deficit, nil)
+  end)
 end)
 
 describe("militia job + integration registration", function()

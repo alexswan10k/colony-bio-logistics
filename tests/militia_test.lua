@@ -195,6 +195,12 @@ describe("militia damage model", function()
     eq(have, 0)
     eq(target, 1)
   end)
+
+  it("gear_wanted ignores wants with zero target count", function()
+    local item, deficit = militia.gear_wanted(nil, nil, {{item = "pistol", count = 0}})
+    eq(item, nil)
+    eq(deficit, nil)
+  end)
 end)
 
 describe("militia job + integration registration", function()

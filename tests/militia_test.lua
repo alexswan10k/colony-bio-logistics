@@ -146,6 +146,13 @@ describe("militia damage model", function()
     eq(ammo_count, 0)
   end)
 
+  it("spend increments submachine-gun ammo_count below magazine threshold", function()
+    local w, spent, ammo_count = militia.spend({weapon = "submachine-gun", ammo_count = 3})
+    eq(w, "submachine-gun")
+    eq(spent, nil)
+    eq(ammo_count, 4)
+  end)
+
   it("spend increments bow ammo_count without magazine reset", function()
     local w, spent, ammo_count = militia.spend({weapon = "colony-bow", ammo_count = 4})
     eq(w, "colony-bow")

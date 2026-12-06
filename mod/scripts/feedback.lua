@@ -43,8 +43,10 @@ local function house_status(h, colony)
     for _, t in ipairs(colony_mod.tower_list(colony)) do
       local tp, hp = t.entity.position, h.entity.position
       local d2 = (tp.x - hp.x) ^ 2 + (tp.y - hp.y) ^ 2
-      local tinv = t.entity.get_inventory(defines.inventory.crafter_output)
-      if d2 <= r2 and tinv and tinv.get_item_count("colony-water") > 0 then sat.water = true; break end
+      if d2 <= r2 then
+        local tinv = t.entity.get_inventory(defines.inventory.crafter_output)
+        if tinv and tinv.get_item_count("colony-water") > 0 then sat.water = true; break end
+      end
     end
   end
   local r = advice.house{occupants = h.occupants or 0, capacity = tier.capacity, sat = sat, needs = tier.needs,

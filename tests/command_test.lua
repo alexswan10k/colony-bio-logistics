@@ -211,6 +211,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.commands[2].kind, "go_to_location")
   end)
 
+  it("plan accepts map-form selection", function()
+    local r = command.plan({[2] = true, [1] = true}, command.ORDERS.STOP, nil, 0)
+    eq(next(r.states), nil)
+    eq(r.commands[1].kind, "stop")
+    eq(r.commands[2].kind, "stop")
+  end)
+
   it("plan defaults missing context to idle job with no colony or owner", function()
     local r = command.plan({7}, command.ORDERS.MOVE, {position = {x = 1, y = 2}}, 5)
     eq(r.states[7].job, "idle")

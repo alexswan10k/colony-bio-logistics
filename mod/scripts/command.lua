@@ -278,8 +278,8 @@ events.on(M.ORDER_INPUT, function(ev)
     type = {"unit", "turret", "unit-spawner"}}
   local best
   for _, e in ipairs(found or {}) do
-    if e and e.valid then
-      local dx, dy = e.position.x - pos.x, e.position.y - pos.y
+    if e and e.valid and e.position and e.unit_number ~= nil then
+      local dx, dy = (e.position.x or 0) - pos.x, (e.position.y or 0) - pos.y
       local d = dx * dx + dy * dy
       if not best or d < best.d or (d == best.d and e.unit_number < best.e.unit_number) then
         best = {d = d, e = e}

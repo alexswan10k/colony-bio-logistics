@@ -49,7 +49,7 @@ local function draw_markers(pi, units)
   end
   for _, un in ipairs(units or {}) do
     local e = entity_of(un)
-    if e and e.valid then
+    if e and e.valid and e.surface ~= nil and e.surface.valid ~= false then
       -- 2.1's draw_circle takes `players` (not `for_player`): only the selecting player sees this circle,
       -- matching the per-player selection in storage.command.
       marks[#marks + 1] = rendering.draw_circle{surface = e.surface, target = e, radius = 0.85,

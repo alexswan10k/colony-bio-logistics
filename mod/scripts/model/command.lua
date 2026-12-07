@@ -196,7 +196,8 @@ function M.forget_unit(data, un)
   local selection = type(data.selection) == "table" and data.selection or {}
   local owner = type(data.owner) == "table" and data.owner or {}
   local leased = type(data.leased) == "table" and data.leased or {}
-  local out = {selection = {}, markers = data.markers or {}, owner = {}, leased = {},
+  local markers = type(data.markers) == "table" and data.markers or {}
+  local out = {selection = {}, markers = markers, owner = {}, leased = {},
     watchdog = data.watchdog, changed = {}}
   for pi, sel in pairs(selection) do
     local list = to_list(sel)

@@ -426,6 +426,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(next(out.released), nil)
   end)
 
+  it("drop_player preserves other players' selections", function()
+    local out = command.drop_player({selection = {[1] = {3, 5}, [2] = {4}}}, 1)
+    eq(out.selection[1], nil)
+    eq(table.concat(out.selection[2], ","), "4")
+  end)
+
   it("labels are plain text and distinct for move vs attack", function()
     truthy(command.label_for(command.ORDERS.MOVE):find("moving", 1, true))
     truthy(command.label_for(command.ORDERS.ATTACK):find("attacking", 1, true))

@@ -179,6 +179,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.distraction, "by_enemy")
   end)
 
+  it("command_for stop returns stop command regardless of target", function()
+    local cmd = command.command_for(command.ORDERS.STOP, {position = {x = 9, y = 9}})
+    eq(cmd.kind, "stop")
+    eq(cmd.ticks_to_wait, 0)
+    eq(cmd.distraction, "none")
+  end)
+
   it("command_for defaults missing target to origin", function()
     local cmd = command.command_for(command.ORDERS.MOVE, nil)
     eq(cmd.kind, "go_to_location")

@@ -147,12 +147,12 @@ end
 local function apply(pi, kind, target)
   local s = state()
   local units = model.to_list(s.selection[pi])
+  local player = game.get_player(pi)
   if #units == 0 then
-    local player = game.get_player(pi)
     notify(player, player and player.position or {x = 0, y = 0}, "colony-message.command-none")
     return 0
   end
-  local pos = target and target.position or (game.get_player(pi) and game.get_player(pi).position) or {x = 0, y = 0}
+  local pos = target and target.position or (player and player.position) or {x = 0, y = 0}
 
   if kind == model.ORDERS.STOP then
     -- Only leased units are halted. Stopping a colonist mid-haul would strand its trip state, so a stop on a
@@ -167,7 +167,7 @@ local function apply(pi, kind, target)
     local old_marks = s.markers[pi]
     s.selection[pi], s.markers[pi] = nil, nil
     clear_markers(pi, old_marks)
-    notify(game.get_player(pi), pos, "colony-message.command-stopped", stopped)
+    notify(player, pos, "colony-message.command-stopped", stopped)
     return stopped
   end
 
@@ -189,7 +189,7 @@ local function apply(pi, kind, target)
     end
   end
   if #candidates == 0 then
-    notify(game.get_player(pi), pos, "colony-message.command-protected", #units)
+    notify(player, pos, "colony-message.command-protected", #units)
     return 0, #units
   end
 
@@ -234,7 +234,7 @@ local function apply(pi, kind, target)
   local noun = kind == model.ORDERS.MOVE and "colony-message.command-move"
     or (kind == model.ORDERS.ATTACK_MOVE and "colony-message.command-attack-move"
       or "colony-message.command-attack")
-  notify(game.get_player(pi), pos, "colony-message.command-ordered", ordered, {noun})
+  notify(player, pos, "colony-message.command-ordered", ordered, {noun})
   return ordered, #units - #candidates
 end
 M.apply = apply   -- exposed for the m3_militia whistle regression case; no functions in storage

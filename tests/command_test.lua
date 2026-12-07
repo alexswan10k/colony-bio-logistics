@@ -323,6 +323,16 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[6].lease_owner, 7)
   end)
 
+  it("plan does not mutate context tables", function()
+    local colonies = {[1] = 10}
+    local jobs = {[1] = "guard"}
+    local ctx = {colonies = colonies, jobs = jobs, owner = 2}
+    command.plan({1}, command.ORDERS.MOVE, {position = {x = 0, y = 0}}, 0, ctx)
+    eq(colonies[1], 10)
+    eq(jobs[1], "guard")
+    eq(ctx.owner, 2)
+  end)
+
   it("plan defaults missing target to origin move command", function()
     local r = command.plan({3}, command.ORDERS.MOVE, nil, 0)
     eq(r.states[3].state, "commanded")

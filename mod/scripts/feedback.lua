@@ -175,7 +175,7 @@ local function sync_alerts(colony, problems)
     end
   end
   for un, prev in pairs(old) do
-    if not now[un] and prev.entity.valid then
+    if not now[un] and prev and prev.entity and prev.entity.valid then
       for _, p in ipairs(players) do p.remove_alert{entity = prev.entity, type = defines.alert_type.custom} end
     end
   end
@@ -202,7 +202,7 @@ function M.update(colony)
   local stock = colony_mod.stock_table(colony)
   local haul_rank = jobs.effective(colony.priority).haul or 1
   for _, h in pairs(colony.huts) do
-    if h.entity.valid and h.job ~= "research" then   -- labs keep their own staffed/unstaffed status
+    if h and h.entity and h.entity.valid and h.job ~= "research" then   -- labs keep their own staffed/unstaffed status
       local r, label, icon = hut_status(colony, h, stock, haul_rank)
       if r then report(h.entity, r, label, icon) end   -- an unmanned tower has no status of its own (#56)
     end

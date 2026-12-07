@@ -43,7 +43,9 @@ local function house_status(h, colony)
   if sat.water == false and colony_mod.tower_list then
     local r2 = tower_model.RADIUS * tower_model.RADIUS
     local hp = h.entity.position
-    for _, t in ipairs(colony_mod.tower_list(colony)) do
+    local towers = colony_mod.tower_list(colony)
+    if type(towers) ~= "table" then towers = {} end
+    for _, t in ipairs(towers) do
       local te = t and t.entity
       if te and te.valid then
         local tp = te.position

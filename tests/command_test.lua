@@ -160,6 +160,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(intents.free_hut_slot, false)
   end)
 
+  it("abort intents release militia gear claim during militia fight", function()
+    local intents = command.abort_intents({state = "militia-fight", job = "militia"})
+    eq(intents.release_gear_claim, true)
+    eq(intents.release_patrol, false)
+  end)
+
   it("abort intents never restores destructible for sheltered states", function()
     local intents = command.abort_intents({state = "sheltered", job = "haul"})
     eq(intents.restore_destructible, false)

@@ -317,6 +317,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.is_colony_unit("colony-militia"), true)
     eq(command.is_colony_unit("small-biter"), false)
     eq(command.is_colony_unit(nil), false)
+    eq(command.is_colony_unit(""), false)
   end)
 
   it("disconnect cleanup drops one player's selection/markers and releases only their leases", function()

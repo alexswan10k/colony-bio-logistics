@@ -339,6 +339,7 @@ end)
 -- Disconnect: drop every render object and lease that player owned, so nobody is stranded in `commanded`.
 local function disconnect(ev)
   local pi = ev.player_index
+  if pi == nil then return end
   local s = state()
   local out = model.drop_player(s, pi)
   clear_markers(out.markers_removed)

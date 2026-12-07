@@ -429,6 +429,16 @@ describe("command whistle (order precedence, #58)", function()
     eq(n, 2)
   end)
 
+  it("plan returns matching state and command keys", function()
+    local r = command.plan({4, 2}, command.ORDERS.MOVE, {position = {x = 1, y = 2}}, 0)
+    eq(r.states[2] ~= nil, true)
+    eq(r.states[4] ~= nil, true)
+    eq(r.commands[2] ~= nil, true)
+    eq(r.commands[4] ~= nil, true)
+    eq(r.states[3], nil)
+    eq(r.commands[3], nil)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

@@ -109,6 +109,8 @@ describe("command whistle (order precedence, #58)", function()
     for _, state in ipairs({"patrolling", "patrol-engage"}) do
       local intents = command.abort_intents({state = state, job = "militia"})
       eq(intents.release_patrol, true, state)
+      eq(intents.clear_label, true, state)
+      eq(intents.clear_carry_sprite, true, state)
     end
     eq(command.abort_intents({state = "to_tower", job = "guard"}).release_patrol, false)
   end)

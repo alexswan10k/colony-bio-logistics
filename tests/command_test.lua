@@ -124,6 +124,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(intents.release_gear_claim, true)
   end)
 
+  it("abort intents release militia gear claim without patrol release off-route", function()
+    local intents = command.abort_intents({state = "militia-hold", job = "militia"})
+    eq(intents.release_gear_claim, true)
+    eq(intents.release_patrol, false)
+  end)
+
   it("MOVE plans go_to_location with no distraction and a lease", function()
     local r = command.plan({12, 3}, command.ORDERS.MOVE, {position = {x = 5, y = -2}}, 1000,
       {colonies = {[12] = 2, [3] = 2}, jobs = {[12] = "haul", [3] = "chop"}, owner = 1})

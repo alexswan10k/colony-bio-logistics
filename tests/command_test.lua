@@ -280,6 +280,11 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.commands[3].radius, 1.5)
   end)
 
+  it("plan defaults missing tick to zero", function()
+    local r = command.plan({1}, command.ORDERS.MOVE, {position = {x = 1, y = 1}})
+    eq(r.states[1].until_tick, command.LEASE_TICKS)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

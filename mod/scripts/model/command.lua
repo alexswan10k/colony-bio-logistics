@@ -161,7 +161,7 @@ function M.is_commanded(st)
 end
 
 function M.expired(st, tick)
-  return M.is_commanded(st) and tick >= (st.until_tick or 0)
+  return M.is_commanded(st) and type(tick) == "number" and tick >= (st.until_tick or 0)
 end
 
 -- The adapter normalises defines.behavior_result to "success"/"fail"/"in_progress"/"deleted" before calling.

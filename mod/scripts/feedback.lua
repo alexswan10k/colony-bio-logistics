@@ -143,6 +143,7 @@ local function hall_status(colony)
 end
 
 local function set_status(e, level, label)
+  if not (e and e.valid) then return end
   e.custom_status = {diode = DIODE[level] or DIODE.amber, label = label}
 end
 
@@ -178,6 +179,7 @@ end
 function M.update(colony)
   local problems = {}
   local function report(e, r, label, icon)
+    if not (e and e.valid) then return end
     set_status(e, r.level, label)
     if r.level == "red" and icon and prototypes.item[icon] then
       problems[e.unit_number] = {entity = e, icon = icon, message = label}
@@ -200,60 +202,88 @@ function M.update(colony)
     end
   end
   for _, p in ipairs(colony_mod.pool_list(colony)) do
-    local contents = {}
-    for _, c in ipairs(p.entity.get_inventory(defines.inventory.chest).get_contents()) do
-      contents[c.name] = (contents[c.name] or 0) + c.count
+    local e = p.entity
+    if e and e.valid then
+      local contents = {}
+      local inv = e.get_inventory(defines.inventory.chest)
+      for _, c in ipairs(inv and inv.get_contents() or {}) do
+        contents[c.name] = (contents[c.name] or 0) + c.count
+      end
+      local out = 0
+      for _, t in pairs(storage.trucks or {}) do if t.pool == p then out = out + 1 end end
+      local r = advice.pool{cars = contents[motor.CAR] or 0, fuel = motor.fuel_count(contents), tank = p.tank, out = out}
+      report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2], r.args[3]})
     end
-    local out = 0
-    for _, t in pairs(storage.trucks or {}) do if t.pool == p then out = out + 1 end end
-    local r = advice.pool{cars = contents[motor.CAR] or 0, fuel = motor.fuel_count(contents), tank = p.tank, out = out}
-    report(p.entity, r, {"colony-status." .. r.key, r.args[1], r.args[2], r.args[3]})
   end
   -- Haul Stations (#94): whether a trailer is out, waiting, or nearly worn out.
   for _, c in ipairs(colony_mod.station_list(colony)) do
-    local r = advice.station{trailers = c.entity.get_item_count(trailer.TRAILER_ITEM), out = c.trailers_out or 0,
-      uses_left = trailer.uses_left(c.trailer_wear or 0)}
-    report(c.entity, r, {"colony-status." .. r.key, r.args[1], r.args[2], r.args[3]})
+    local e = c.entity
+    if e and e.valid then
+      local r = advice.station{trailers = e.get_item_count(trailer.TRAILER_ITEM), out = c.trailers_out or 0,
+        uses_left = trailer.uses_left(c.trailer_wear or 0)}
+      report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2], r.args[3]})
+    end
   end
   -- Worker-free collectors (#43 wells, #81 salt pans): a full one is production waiting for a hauler.
   for _, w in ipairs(colony_mod.well_list(colony)) do
-    local r = advice.collector{count = w.entity.get_item_count(well.ITEM), cap = well.CAP, item = well.ITEM}
-    report(w.entity, r, {"colony-status." .. r.key, item(r.args[1]), r.args[2], r.args[3]})
+    local e = w.entity
+    if e and e.valid then
+      local r = advice.collector{count = e.get_item_count(well.ITEM), cap = well.CAP, item = well.ITEM}
+      report(e, r, {"colony-status." .. r.key, item(r.args[1]), r.args[2], r.args[3]})
+    end
   end
   for _, sp in ipairs(colony_mod.salt_pan_list(colony)) do
-    local r = advice.collector{count = sp.entity.get_item_count(salt.ITEM), cap = salt.CAP, item = salt.ITEM}
-    report(sp.entity, r, {"colony-status." .. r.key, item(r.args[1]), r.args[2], r.args[3]})
+    local e = sp.entity
+    if e and e.valid then
+      local r = advice.collector{count = e.get_item_count(salt.ITEM), cap = salt.CAP, item = salt.ITEM}
+      report(e, r, {"colony-status." .. r.key, item(r.args[1]), r.args[2], r.args[3]})
+    end
   end
   for _, t in ipairs(colony_mod.tavern_list(colony)) do
-    local ale = t.entity.get_item_count(recreation.ITEM)
-    local r = advice.tavern{ale = ale, houses = t.houses or 0, inspired = t.inspired or 0}
-    report(t.entity, r, {"colony-status." .. r.key, r.args[1], r.args[2], r.args[3]})
+    local e = t.entity
+    if e and e.valid then
+      local ale = e.get_item_count(recreation.ITEM)
+      local r = advice.tavern{ale = ale, houses = t.houses or 0, inspired = t.inspired or 0}
+      report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2], r.args[3]})
+    end
   end
   -- Theatres (#48 slice B): no ale to report, only the houses/residents Inspired at the last evaluation.
   for _, t in ipairs(colony_mod.theatre_list(colony)) do
-    local r = advice.theatre{houses = t.houses or 0, inspired = t.inspired or 0}
-    report(t.entity, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
+    local e = t.entity
+    if e and e.valid then
+      local r = advice.theatre{houses = t.houses or 0, inspired = t.inspired or 0}
+      report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
+    end
   end
   -- Scenic Plazas (#48 slice B): one line on the first Plaza so the hall keeps its growth/attack status.
   local plazas = colony_mod.plaza_list(colony)
-  if #plazas > 0 then
+  if #plazas > 0 and plazas[1].entity and plazas[1].entity.valid then
     local count = colony.plaza_count or 0
     local r = advice.plaza{count = count, bonus = plaza.bonus(count)}
     report(plazas[1].entity, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
   end
   for _, p in ipairs(colony_mod.platform_list(colony)) do
-    local r = advice.platform{stop = transit.stop_of(p) ~= nil, waiting = transit.waiting_count(colony, p)}
-    report(p.entity, r, {"colony-status." .. r.key, r.args[1]})
+    local e = p.entity
+    if e and e.valid then
+      local r = advice.platform{stop = transit.stop_of(p) ~= nil, waiting = transit.waiting_count(colony, p)}
+      report(e, r, {"colony-status." .. r.key, r.args[1]})
+    end
   end
   for _, c in ipairs(colony_mod.canteen_list(colony)) do
-    local meals = 0
-    for _, meal in ipairs(colony_mod.MEAL_ITEMS) do meals = meals + c.entity.get_item_count(meal) end
-    local r = advice.canteen{meals = meals, commuters = colony.commuters_here or 0, open = colony.deficit or 0}
-    report(c.entity, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
+    local e = c.entity
+    if e and e.valid then
+      local meals = 0
+      for _, meal in ipairs(colony_mod.MEAL_ITEMS) do meals = meals + e.get_item_count(meal) end
+      local r = advice.canteen{meals = meals, commuters = colony.commuters_here or 0, open = colony.deficit or 0}
+      report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
+    end
   end
   for _, c in ipairs(colony_mod.cemetery_list(colony)) do
-    local r = advice.cemetery{graves = c.graves, plots = mortality.CEMETERY_PLOTS}
-    report(c.entity, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
+    local e = c.entity
+    if e and e.valid then
+      local r = advice.cemetery{graves = c.graves, plots = mortality.CEMETERY_PLOTS}
+      report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
+    end
   end
   local r, label, icon = hall_status(colony)
   report(colony.hall, r, label, icon)

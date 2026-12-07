@@ -331,6 +331,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(am.destination.y, 8)
   end)
 
+  it("command_for prefers position over destination when both present", function()
+    local cmd = command.command_for(command.ORDERS.MOVE, {position = {x = 1, y = 2}, destination = {x = 9, y = 9}})
+    eq(cmd.destination.x, 1)
+    eq(cmd.destination.y, 2)
+  end)
+
   it("command_for defaults malformed destination coordinates to zero", function()
     local move = command.command_for(command.ORDERS.MOVE, {position = {x = 5}})
     eq(move.destination.x, 5)

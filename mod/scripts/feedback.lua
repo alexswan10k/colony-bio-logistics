@@ -40,8 +40,9 @@ local function house_status(h, colony)
   -- A house fed from a water tower shelf never holds its own water; don't nag the player about it (#96).
   if sat.water == false and colony_mod.tower_list then
     local r2 = tower_model.RADIUS * tower_model.RADIUS
+    local hp = h.entity.position
     for _, t in ipairs(colony_mod.tower_list(colony)) do
-      local tp, hp = t.entity.position, h.entity.position
+      local tp = t.entity.position
       local d2 = (tp.x - hp.x) ^ 2 + (tp.y - hp.y) ^ 2
       if d2 <= r2 then
         local tinv = t.entity.get_inventory(defines.inventory.crafter_output)

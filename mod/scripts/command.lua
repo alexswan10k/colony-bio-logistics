@@ -33,11 +33,10 @@ local function entity_of(un)
   return e and e.valid and e or nil
 end
 
-local function clear_markers(pi, marks)
+local function clear_markers(_pi, marks)
   for _, obj in ipairs(marks or {}) do
     if obj and obj.valid then obj.destroy() end
   end
-  state().markers[pi] = nil
 end
 
 local function draw_markers(pi, units)

@@ -58,6 +58,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(table.concat(command.to_list({[4] = false, [2] = true}), ","), "2,4")
     eq(table.concat(command.to_list({1, {un = 2}, 3}), ","), "1,2,3")
     eq(table.concat(command.to_list({3, {un = 3}, 2, {un = 2}}), ","), "2,3")
+    eq(table.concat(command.to_list({[1]=true, foo=true, [2]=false}), ","), "1,2")
     eq(table.concat(command.to_list({"bad", 2, "nope"}), ","), "2")
   end)
 

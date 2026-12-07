@@ -355,9 +355,11 @@ local function disconnect(ev)
   local pi = ev.player_index
   if pi == nil then return end
   local s = state()
-  local out = model.drop_player(s, pi)
+  local out = model.drop_player(s, pi) or {}
   clear_markers(out.markers_removed)
-  s.selection, s.markers, s.owner = out.selection, out.markers, out.owner
+  s.selection = out.selection or {}
+  s.markers = out.markers or {}
+  s.owner = out.owner or {}
   local released = out.released or {}
   for _, un in ipairs(released) do release_lease(un, true) end
   if #released > 0 then game.print({"colony-message.command-disconnected"}) end

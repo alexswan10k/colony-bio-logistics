@@ -43,6 +43,10 @@ local function draw_markers(pi, units)
   local s = state()
   clear_markers(s.markers[pi])
   local marks = {}
+  if pi == nil then
+    s.markers[pi] = nil
+    return
+  end
   for _, un in ipairs(units) do
     local e = entity_of(un)
     if e and e.valid then

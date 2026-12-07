@@ -297,7 +297,7 @@ events.on(M.ORDER_INPUT, function(ev)
   if best and best.e.unit_number then
     kind, enemy, enemy_un = model.ORDERS.ATTACK, best.e, best.e.unit_number
   end
-  apply(ev.player_index, kind, {position = {x = pos.x, y = pos.y}, enemy_un = enemy_un, enemy = enemy})
+  apply(ev.player_index, kind, {position = pos, enemy_un = enemy_un, enemy = enemy})
 end)
 
 events.on(M.STOP_INPUT, function(ev)

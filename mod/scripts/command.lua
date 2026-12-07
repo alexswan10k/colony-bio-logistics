@@ -243,7 +243,7 @@ end
 M.apply = apply   -- exposed for the m3_militia whistle regression case; no functions in storage
 
 local function tool_player(ev)
-  if ev.in_gui then return nil end
+  if ev.in_gui or ev.player_index == nil then return nil end
   local player = game.get_player(ev.player_index)
   if not (player and player.valid) then return nil end
   local ct = player.controller_type

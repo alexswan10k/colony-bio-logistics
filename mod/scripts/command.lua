@@ -202,8 +202,12 @@ local function apply(pi, kind, target)
     local next_state = plan.states[un]
     if st and e and e.valid and cmd and next_state then
       if cmd.target_un then
-        cmd.target = (target and target.enemy and target.enemy.valid and target.enemy)
-          or game.get_entity_by_unit_number(cmd.target_un)
+        local explicit = target and target.enemy
+        if explicit and explicit.valid then
+          cmd.target = explicit
+        elseif type(cmd.target_un) == "number" then
+          cmd.target = game.get_entity_by_unit_number(cmd.target_un)
+        end
       end
       local engine = engine_command.to_engine(cmd)
       if engine then

@@ -238,15 +238,21 @@ local function apply(pi, kind, target)
 end
 M.apply = apply   -- exposed for the m3_militia whistle regression case; no functions in storage
 
+local function tool_player(ev)
+  if ev.in_gui then return nil end
+  local player = game.get_player(ev.player_index)
+  if not (player and player.valid) then return nil end
+  local ct = player.controller_type
+  if ct ~= defines.controllers.character and ct ~= defines.controllers.god then return nil end
+  local stack = player.cursor_stack
+  if not (stack and stack.valid_for_read and stack.name == M.TOOL) then return nil end
+  return player
+end
+
 -- Order at the world position carried by a custom-input event (s18_command proved cursor_position exists).
 events.on(M.ORDER_INPUT, function(ev)
-  if ev.in_gui then return end
-  local player = game.get_player(ev.player_index)
-  if not (player and player.valid) then return end
-  local ct = player.controller_type
-  if ct ~= defines.controllers.character and ct ~= defines.controllers.god then return end
-  local stack = player.cursor_stack
-  if not (stack and stack.valid_for_read and stack.name == M.TOOL) then return end
+  local player = tool_player(ev)
+  if not player then return end
   local surface = player.surface
   if not (surface and surface.valid) then return end
   local raw = ev.cursor_position or player.position or {x = 0, y = 0}
@@ -272,11 +278,8 @@ events.on(M.ORDER_INPUT, function(ev)
 end)
 
 events.on(M.STOP_INPUT, function(ev)
-  if ev.in_gui then return end
-  local player = game.get_player(ev.player_index)
-  if not (player and player.valid) then return end
-  local stack = player.cursor_stack
-  if not (stack and stack.valid_for_read and stack.name == M.TOOL) then return end
+  local player = tool_player(ev)
+  if not player then return end
   apply(ev.player_index, model.ORDERS.STOP, nil)
 end)
 

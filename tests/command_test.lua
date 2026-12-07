@@ -506,6 +506,15 @@ describe("command whistle death cleanup (#58)", function()
     eq(out.leased[7], nil)
   end)
 
+  it("forget_unit preserves watchdog and markers fields", function()
+    local markers = {[1] = {"m"}}
+    local out = command.forget_unit({markers = markers, watchdog = true, owner = {[9] = 1}, leased = {[9] = true}}, 9)
+    eq(out.watchdog, true)
+    eq(out.markers, markers)
+    eq(out.owner[9], nil)
+    eq(out.leased[9], nil)
+  end)
+
   it("is a no-op for nil data and an absent unit number", function()
     eq(next(command.forget_unit(nil, 1).selection), nil)
     eq(next(command.forget_unit(nil, 1).owner), nil)

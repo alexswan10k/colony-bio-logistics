@@ -35,7 +35,7 @@ end
 
 local function clear_markers(marks)
   for _, obj in ipairs(marks or {}) do
-    if obj and obj.valid then obj.destroy() end
+    if obj and obj.valid then pcall(function() obj.destroy() end) end
   end
 end
 
@@ -75,7 +75,7 @@ M.died = died   -- exposed for the death-cleanup regression test; no functions i
 local function clear_carry_sprite(un)
   local cur = storage.carry_sprites and storage.carry_sprites[un]
   if cur then
-    if cur.obj and cur.obj.valid then cur.obj.destroy() end
+    if cur.obj and cur.obj.valid then pcall(function() cur.obj.destroy() end) end
     storage.carry_sprites[un] = nil
   end
 end

@@ -478,6 +478,13 @@ describe("command whistle death cleanup (#58)", function()
     eq(out.leased[4], true)
   end)
 
+  it("forget_unit reports changed players in sorted order", function()
+    local out = command.forget_unit({selection = {[2] = {7}, [1] = {7, 8}}}, 7)
+    eq(table.concat(out.changed, ","), "1,2")
+    eq(table.concat(out.selection[1], ","), "8")
+    eq(#out.selection[2], 0)
+  end)
+
   it("forget_unit clears a leased-only entry with no owner or selection", function()
     local out = command.forget_unit({leased = {[9] = true}}, 9)
     eq(out.leased[9], nil)

@@ -153,6 +153,13 @@ describe("militia damage model", function()
     eq(ammo_count, 1)
   end)
 
+  it("spend treats explicit zero ammo_count as zero for magazine weapons", function()
+    local w, spent, ammo_count = militia.spend({weapon = "pistol", ammo_count = 0})
+    eq(w, "pistol")
+    eq(spent, nil)
+    eq(ammo_count, 1)
+  end)
+
   it("spend resets over-threshold magazine count", function()
     local w, spent, ammo_count = militia.spend({weapon = "submachine-gun", ammo_count = 12})
     eq(w, "submachine-gun")

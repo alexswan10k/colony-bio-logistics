@@ -47,7 +47,7 @@ local function draw_markers(pi, units)
     s.markers[pi] = nil
     return
   end
-  for _, un in ipairs(units) do
+  for _, un in ipairs(units or {}) do
     local e = entity_of(un)
     if e and e.valid then
       -- 2.1's draw_circle takes `players` (not `for_player`): only the selecting player sees this circle,

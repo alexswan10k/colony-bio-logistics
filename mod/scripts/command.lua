@@ -232,7 +232,6 @@ local function apply(pi, kind, target)
     notify(player, pos, "colony-message.command-protected", #units)
     return 0, #units
   end
-  storage.unit_state = storage.unit_state or unit_state
 
   local plan = model.plan(candidates, kind, target, game.tick,
     {colonies = colonies, jobs = jobs, owner = pi}) or {}

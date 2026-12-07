@@ -96,6 +96,7 @@ local function died(un)
   s.selection, s.owner, s.leased = out.selection, out.owner, out.leased
   for _, pi in ipairs(out.changed) do draw_markers(pi, out.selection[pi]) end
   clear_carry_sprite(un)
+  work.clear_label(un)
 end
 M.died = died   -- exposed for the death-cleanup regression test; no functions in storage
 

@@ -105,6 +105,7 @@ local function release_lease(un, halt)
   clear_carry_sprite(un)
   -- M3 militia (#55): gear is pure data on unit_state, not an entity inventory. Carry it through the lease
   -- so a returned militia is still armed (abort_intents handed it to the lease; return it to the idle state).
+  storage.unit_state = storage.unit_state or {}
   storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = st.gear}
   if halt then
     local e = entity_of(un)

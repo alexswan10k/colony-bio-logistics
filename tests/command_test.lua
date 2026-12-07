@@ -309,6 +309,18 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[7].until_tick, 5 + command.LEASE_TICKS)
   end)
 
+  it("plan carries colony/job/owner context into lease state", function()
+    local r = command.plan({5, 6}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 10,
+      {colonies = {[5] = 2}, jobs = {[5] = "militia", [6] = "haul"}, owner = 7})
+    eq(r.states[5].colony_id, 2)
+    eq(r.states[5].job, "militia")
+    eq(r.states[5].lease_owner, 7)
+    eq(r.states[5].order, command.ORDERS.MOVE)
+    eq(r.states[6].colony_id, nil)
+    eq(r.states[6].job, "haul")
+    eq(r.states[6].lease_owner, 7)
+  end)
+
   it("plan defaults missing target to origin move command", function()
     local r = command.plan({3}, command.ORDERS.MOVE, nil, 0)
     eq(r.states[3].state, "commanded")

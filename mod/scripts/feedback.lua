@@ -201,6 +201,10 @@ end
 function M.update(colony)
   if type(colony) ~= "table" or colony_mod == nil then return end
   local problems = {}
+  local function list(v)
+    if type(v) == "table" then return v end
+    return {}
+  end
   local function report(e, r, label, icon)
     if not (e and e.valid) then return end
     set_status(e, r.level, label)
@@ -209,7 +213,7 @@ function M.update(colony)
       problems[un] = {entity = e, icon = icon, message = label}
     end
   end
-  for _, h in ipairs(colony_mod.house_list(colony)) do
+  for _, h in ipairs(list(colony_mod.house_list(colony))) do
     -- #63: a dome-founded colony's core IS a house and IS `colony.hall`. Its diode belongs to the hall
     -- status written below, so skip the house line here instead of having the hall overwrite it.
     if h.entity ~= colony.hall then
@@ -225,7 +229,7 @@ function M.update(colony)
       if r then report(h.entity, r, label, icon) end   -- an unmanned tower has no status of its own (#56)
     end
   end
-  for _, p in ipairs(colony_mod.pool_list(colony)) do
+  for _, p in ipairs(list(colony_mod.pool_list(colony))) do
     local e = p.entity
     if e and e.valid then
       local contents = {}
@@ -240,7 +244,7 @@ function M.update(colony)
     end
   end
   -- Haul Stations (#94): whether a trailer is out, waiting, or nearly worn out.
-  for _, c in ipairs(colony_mod.station_list(colony)) do
+  for _, c in ipairs(list(colony_mod.station_list(colony))) do
     local e = c.entity
     if e and e.valid then
       local r = advice.station{trailers = e.get_item_count(trailer.TRAILER_ITEM), out = c.trailers_out or 0,
@@ -249,21 +253,21 @@ function M.update(colony)
     end
   end
   -- Worker-free collectors (#43 wells, #81 salt pans): a full one is production waiting for a hauler.
-  for _, w in ipairs(colony_mod.well_list(colony)) do
+  for _, w in ipairs(list(colony_mod.well_list(colony))) do
     local e = w.entity
     if e and e.valid then
       local r = advice.collector{count = e.get_item_count(well.ITEM), cap = well.CAP, item = well.ITEM}
       report(e, r, {"colony-status." .. r.key, item(r.args[1]), r.args[2], r.args[3]})
     end
   end
-  for _, sp in ipairs(colony_mod.salt_pan_list(colony)) do
+  for _, sp in ipairs(list(colony_mod.salt_pan_list(colony))) do
     local e = sp.entity
     if e and e.valid then
       local r = advice.collector{count = e.get_item_count(salt.ITEM), cap = salt.CAP, item = salt.ITEM}
       report(e, r, {"colony-status." .. r.key, item(r.args[1]), r.args[2], r.args[3]})
     end
   end
-  for _, t in ipairs(colony_mod.tavern_list(colony)) do
+  for _, t in ipairs(list(colony_mod.tavern_list(colony))) do
     local e = t.entity
     if e and e.valid then
       local ale = e.get_item_count(recreation.ITEM)
@@ -272,7 +276,7 @@ function M.update(colony)
     end
   end
   -- Theatres (#48 slice B): no ale to report, only the houses/residents Inspired at the last evaluation.
-  for _, t in ipairs(colony_mod.theatre_list(colony)) do
+  for _, t in ipairs(list(colony_mod.theatre_list(colony))) do
     local e = t.entity
     if e and e.valid then
       local r = advice.theatre{houses = t.houses or 0, inspired = t.inspired or 0}
@@ -286,14 +290,14 @@ function M.update(colony)
     local r = advice.plaza{count = count, bonus = plaza.bonus(count)}
     report(plazas[1].entity, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
   end
-  for _, p in ipairs(colony_mod.platform_list(colony)) do
+  for _, p in ipairs(list(colony_mod.platform_list(colony))) do
     local e = p.entity
     if e and e.valid then
       local r = advice.platform{stop = transit.stop_of(p) ~= nil, waiting = transit.waiting_count(colony, p)}
       report(e, r, {"colony-status." .. r.key, r.args[1]})
     end
   end
-  for _, c in ipairs(colony_mod.canteen_list(colony)) do
+  for _, c in ipairs(list(colony_mod.canteen_list(colony))) do
     local e = c.entity
     if e and e.valid then
       local meals = 0
@@ -302,7 +306,7 @@ function M.update(colony)
       report(e, r, {"colony-status." .. r.key, r.args[1], r.args[2]})
     end
   end
-  for _, c in ipairs(colony_mod.cemetery_list(colony)) do
+  for _, c in ipairs(list(colony_mod.cemetery_list(colony))) do
     local e = c.entity
     if e and e.valid then
       local r = advice.cemetery{graves = c.graves, plots = mortality.CEMETERY_PLOTS}

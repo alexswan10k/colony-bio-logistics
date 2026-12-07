@@ -125,8 +125,9 @@ local function hall_status(colony)
   -- Under attack (#61) outranks everything: the alert points the player at the town while colonists hide.
   if colony.alarms and #colony.alarms > 0 then
     local hiding = 0
-    for un in pairs(colony.colonists) do
-      local st = storage.unit_state[un]
+    local unit_state = storage.unit_state or {}
+    for un in pairs(colony.colonists or {}) do
+      local st = unit_state[un]
       if st and (st.state == "sheltered" or st.state == "to_shelter") then hiding = hiding + 1 end
     end
     return {level = "red"}, {"colony-advice.under-attack", hiding}, "gun-turret"

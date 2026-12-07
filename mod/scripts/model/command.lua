@@ -221,24 +221,27 @@ end
 -- `released` are unit numbers whose leases that player owned and must now be handed back to work.
 function M.drop_player(data, pi)
   data = data or {}
+  local selection = type(data.selection) == "table" and data.selection or {}
   local markers = type(data.markers) == "table" and data.markers or {}
+  local owner = type(data.owner) == "table" and data.owner or {}
+  local leased = type(data.leased) == "table" and data.leased or {}
   local out = {selection = {}, markers = {}, owner = {}, leased = {}, released = {},
     markers_removed = markers[pi] or {}, watchdog = data.watchdog}
-  for idx, sel in pairs(data.selection or {}) do
+  for idx, sel in pairs(selection) do
     if idx ~= pi then out.selection[idx] = sel end
   end
   for idx, m in pairs(markers) do
     if idx ~= pi then out.markers[idx] = m end
   end
   local released = out.released
-  for un, owner in pairs(data.owner or {}) do
-    if owner == pi then
+  for un, o in pairs(owner) do
+    if o == pi then
       released[#released + 1] = un
     else
-      out.owner[un] = owner
+      out.owner[un] = o
     end
   end
-  for un in pairs(data.leased or {}) do
+  for un in pairs(leased) do
     if out.owner[un] then out.leased[un] = true end
   end
   if #released > 0 then table.sort(released) end

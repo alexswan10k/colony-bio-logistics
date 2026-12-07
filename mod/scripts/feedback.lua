@@ -174,10 +174,12 @@ local function sync_alerts(colony, problems)
         now[un] = prev
       else
         for _, p in ipairs(players) do
-          pcall(function()
-            p.remove_alert{entity = pr.entity, type = defines.alert_type.custom}
-            p.add_custom_alert(pr.entity, {type = "item", name = pr.icon}, pr.message, true)
-          end)
+          if p and p.valid then
+            pcall(function()
+              p.remove_alert{entity = pr.entity, type = defines.alert_type.custom}
+              p.add_custom_alert(pr.entity, {type = "item", name = pr.icon}, pr.message, true)
+            end)
+          end
         end
         now[un] = {entity = pr.entity, sig = sig, at = game.tick}
       end
@@ -186,7 +188,9 @@ local function sync_alerts(colony, problems)
   for un, prev in pairs(old) do
     if not now[un] and prev and prev.entity and prev.entity.valid then
       for _, p in ipairs(players) do
-        pcall(function() p.remove_alert{entity = prev.entity, type = defines.alert_type.custom} end)
+        if p and p.valid then
+          pcall(function() p.remove_alert{entity = prev.entity, type = defines.alert_type.custom} end)
+        end
       end
     end
   end

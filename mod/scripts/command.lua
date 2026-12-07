@@ -76,15 +76,17 @@ end
 M.died = died   -- exposed for the death-cleanup regression test; no functions in storage
 
 local function clear_carry_sprite(un)
-  local cur = storage.carry_sprites and storage.carry_sprites[un]
+  local sprites = storage.carry_sprites
+  local cur = sprites and sprites[un]
+  if cur == nil then return end
   if type(cur) == "table" then
     local obj = cur.obj or (cur.valid ~= nil and cur) or nil
     if obj and obj.valid then pcall(function() obj.destroy() end) end
-    storage.carry_sprites[un] = nil
-  elseif cur ~= nil then
-    if cur.valid then pcall(function() cur.destroy() end) end
-    storage.carry_sprites[un] = nil
+  else
+    local ok, valid = pcall(function() return cur.valid end)
+    if ok and valid then pcall(function() cur.destroy() end) end
   end
+  sprites[un] = nil
 end
 
 local function arm_watchdog()

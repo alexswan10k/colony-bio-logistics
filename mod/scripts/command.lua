@@ -249,7 +249,8 @@ local function apply(pi, kind, target)
         if explicit and explicit.valid then
           cmd.target = explicit
         elseif type(cmd.target_un) == "number" then
-          cmd.target = game.get_entity_by_unit_number(cmd.target_un)
+          local e2 = game.get_entity_by_unit_number(cmd.target_un)
+          if e2 and e2.valid then cmd.target = e2 end
         end
       end
       local resolved = cmd.kind ~= "attack" or (cmd.target and cmd.target.valid)

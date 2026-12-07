@@ -108,7 +108,7 @@ local function release_lease(un, halt)
   storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = st.gear}
   if halt then
     local e = entity_of(un)
-    if e and e.valid then
+    if e and e.valid and e.commandable then
       e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,
         distraction = defines.distraction.none}
     end
@@ -217,7 +217,7 @@ local function apply(pi, kind, target)
         end
       end
       local engine = engine_command.to_engine(cmd)
-      if engine then
+      if engine and e.commandable then
         local intents = model.abort_intents(st)
         -- Free the hut post BEFORE work.release so its research-lab status recount sees the smaller crew.
         if intents.free_hut_slot and st.hut and st.hut.workers then st.hut.workers[un] = nil end

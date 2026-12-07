@@ -46,7 +46,7 @@ local feedback = require("scripts.feedback")
 local function empty(name) return function() return {} end end
 
 describe("feedback adapter", function()
-  it("a supply-gated hut reports missing inputs instead of working when no recipe can start", function()
+  it("a supply-gated hut reports missing inputs ahead of no-sites when no recipe can start", function()
     local entity = {
       valid = true,
       name = "colony-smokehouse",
@@ -54,7 +54,7 @@ describe("feedback adapter", function()
       get_item_count = function() return 0 end,
     }
     local hut = {entity = entity, job = "preserve", limit = 2}
-    local colony = {huts = {[1] = hut}, no_site = {}, priority = {}, hall = {valid = false}}
+    local colony = {huts = {[1] = hut}, no_site = {[1] = 100}, priority = {}, hall = {valid = false}}
 
     feedback.bind({
       house_list = empty("house_list"),

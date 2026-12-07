@@ -237,7 +237,8 @@ function M.hut_reason(h, def, tools, workers)
   end
   -- Supply-gated huts (#81, #97): no tool at all, or a tool *and* an input (the Forester's Hut plants with wood
   -- from its own chest), so `requires` names what the hut is actually waiting for.
-  local inputs_missing = (colony ~= nil and workers == 0) and work.hut_inputs_missing(colony, h) or false
+  local inputs_missing = colony ~= nil and work.hut_inputs_missing(colony, h) or false
+  if inputs_missing then sites = nil end   -- missing inputs outranks a stale/current no-sites scan
   local met, quota_item
   if colony then met, quota_item = work.hut_quota_met(colony, h) end
   local nothing = colony ~= nil and h.entity.name == "colony-toolsmith" and #work.toolsmith_wanted(colony) == 0

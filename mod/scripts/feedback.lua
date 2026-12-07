@@ -90,14 +90,18 @@ local function hut_status(colony, h, stock, haul_rank)
     sites = work.site_count(h)
   end
   local stuck = (colony.no_site[h.entity.unit_number] or 0) > game.tick
+  if inputs_missing then
+    sites = nil                 -- missing inputs outranks a stale/current no-sites scan
+  elseif stuck or (sites and sites == 0) then
+    sites = 0
+  end
   local met, quota_item = work.hut_quota_met(colony, h)
   local nothing = h.entity.name == "colony-toolsmith" and #work.toolsmith_wanted(colony) == 0
   local inflight, hall_stock, tool_need = work.hut_tool_availability(h, stock)
   local reason, arg = advice.hut{quota_item = met and quota_item or nil, nothing_to_do = nothing,
     needs_tool = def.tool ~= nil, tool = tool_need or def.tool, tools = tools, capacity = def.capacity,
     limit = h.limit, workers = workers, inflight = inflight,
-    hall_stock = hall_stock, sites = (stuck or (sites and sites == 0)) and 0 or sites,
-    inputs_missing = inputs_missing, haul_rank = haul_rank}
+    hall_stock = hall_stock, sites = sites, inputs_missing = inputs_missing, haul_rank = haul_rank}
   if h.job == "guard" and reason == "paused" then
     return nil   -- an unmanned tower is a standing decision, not a problem to keep reporting
   end

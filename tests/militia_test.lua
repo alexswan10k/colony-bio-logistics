@@ -43,6 +43,14 @@ describe("militia damage model", function()
     eq(militia.PREFERENCE[#militia.PREFERENCE], "colony-bow")
   end)
 
+  it("every preferred weapon has an outgoing weapon definition", function()
+    for _, name in ipairs(militia.PREFERENCE) do
+      local def = militia.WEAPONS[name]
+      truthy(def, "missing weapon def for " .. name)
+      truthy(def.damage > 0, "missing damage for " .. name)
+    end
+  end)
+
   it("outgoing returns damage, type and ammo for each weapon", function()
     local d, t, a = militia.outgoing("colony-rifle", "normal")
     truthy(d > 0); eq(t, "physical"); eq(a, nil)

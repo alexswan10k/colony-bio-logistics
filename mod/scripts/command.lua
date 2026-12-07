@@ -52,8 +52,11 @@ local function draw_markers(pi, units)
     if e and e.valid and e.surface ~= nil and e.surface.valid ~= false then
       -- 2.1's draw_circle takes `players` (not `for_player`): only the selecting player sees this circle,
       -- matching the per-player selection in storage.command.
-      marks[#marks + 1] = rendering.draw_circle{surface = e.surface, target = e, radius = 0.85,
-        color = {0.2, 0.9, 0.3, 0.9}, width = 2, filled = false, players = {pi}}
+      local ok, obj = pcall(function()
+        return rendering.draw_circle{surface = e.surface, target = e, radius = 0.85,
+          color = {0.2, 0.9, 0.3, 0.9}, width = 2, filled = false, players = {pi}}
+      end)
+      if ok and obj then marks[#marks + 1] = obj end
     end
   end
   s.markers[pi] = marks

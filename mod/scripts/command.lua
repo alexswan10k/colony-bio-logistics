@@ -191,6 +191,7 @@ end
 
 -- Issue a planned order. Every decision (who is commandable, what to abort, lease length) came from the model.
 local function apply(pi, kind, target)
+  if pi == nil then return 0, 0 end
   local s = state()
   local units = model.to_list(s.selection[pi])
   local player = game.get_player(pi)

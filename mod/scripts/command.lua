@@ -293,6 +293,7 @@ local function apply(pi, kind, target)
               release_lease(un, false)
             else
               work.clear_label(un)
+              clear_carry_sprite(un)
             end
           else
             local intents = abort_active(un, st)

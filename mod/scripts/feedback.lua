@@ -192,8 +192,9 @@ function M.update(colony)
   local function report(e, r, label, icon)
     if not (e and e.valid) then return end
     set_status(e, r.level, label)
-    if r.level == "red" and icon and prototypes.item[icon] then
-      problems[e.unit_number] = {entity = e, icon = icon, message = label}
+    local un = e.unit_number
+    if r.level == "red" and icon and prototypes.item[icon] and un then
+      problems[un] = {entity = e, icon = icon, message = label}
     end
   end
   for _, h in ipairs(colony_mod.house_list(colony)) do

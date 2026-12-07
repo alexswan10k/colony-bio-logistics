@@ -49,13 +49,10 @@ local function clear_markers(marks)
 end
 
 local function draw_markers(pi, units)
+  if pi == nil then return end
   local s = state()
   clear_markers(s.markers[pi])
   local marks = {}
-  if pi == nil then
-    s.markers[pi] = nil
-    return
-  end
   for _, un in ipairs(units or {}) do
     local e = entity_of(un)
     if e and e.valid and e.surface ~= nil and e.surface.valid ~= false then

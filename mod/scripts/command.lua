@@ -74,8 +74,10 @@ M.died = died   -- exposed for the death-cleanup regression test; no functions i
 
 local function clear_carry_sprite(un)
   local cur = storage.carry_sprites and storage.carry_sprites[un]
-  if cur then
+  if type(cur) == "table" then
     if cur.obj and cur.obj.valid then pcall(function() cur.obj.destroy() end) end
+    storage.carry_sprites[un] = nil
+  elseif cur ~= nil then
     storage.carry_sprites[un] = nil
   end
 end

@@ -740,10 +740,11 @@ describe("command whistle death cleanup (#58)", function()
   it("is a no-op for nil data and an absent unit number", function()
     eq(next(command.forget_unit(nil, 1).selection), nil)
     eq(next(command.forget_unit(nil, 1).owner), nil)
-    local data = {selection = {[1] = {3}}, leased = {[3] = true}}
+    local data = {selection = {[1] = {3}}, leased = {[3] = true}, owner = {[3] = 1}}
     local out = command.forget_unit(data, nil)
     eq(table.concat(out.selection[1], ","), "3")
     eq(out.leased[3], true)
+    eq(out.owner[3], 1)
     eq(next(out.changed), nil)
   end)
 end)

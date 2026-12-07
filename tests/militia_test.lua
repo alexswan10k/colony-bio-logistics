@@ -119,6 +119,12 @@ describe("militia damage model", function()
     eq(q, "normal")
   end)
 
+  it("best_gear skips negative-count weapons", function()
+    local w, q = militia.best_gear({["colony-rifle"] = -1, ["pistol"] = 1})
+    eq(w, "pistol")
+    eq(q, "normal")
+  end)
+
   it("spend: rifle wears (returns itself), guns spend a magazine every 10, bow spends arrows", function()
     local w, spent, ammo_count = militia.spend({weapon = "colony-rifle", uses = 0, ammo_count = 3})
     eq(w, "colony-rifle"); eq(spent, "colony-rifle"); eq(ammo_count, 3)

@@ -35,18 +35,23 @@ local function item(name) return {"?", {"item-name." .. name}, {"entity-name." .
 local function need(id) return {"colony-gui.need-" .. id} end
 
 local function house_status(h, colony)
+  if not (h and h.entity and h.entity.valid) then return nil end
   local tier = housing.TIERS[h.kind]
+  if not tier then return nil end
   local sat = housing.available(tier, colony_mod.house_stock_cached(h), colony_mod.is_powered(h))
   -- A house fed from a water tower shelf never holds its own water; don't nag the player about it (#96).
   if sat.water == false and colony_mod.tower_list then
     local r2 = tower_model.RADIUS * tower_model.RADIUS
     local hp = h.entity.position
     for _, t in ipairs(colony_mod.tower_list(colony)) do
-      local tp = t.entity.position
-      local d2 = (tp.x - hp.x) ^ 2 + (tp.y - hp.y) ^ 2
-      if d2 <= r2 then
-        local tinv = t.entity.get_inventory(defines.inventory.crafter_output)
-        if tinv and tinv.get_item_count("colony-water") > 0 then sat.water = true; break end
+      local te = t and t.entity
+      if te and te.valid then
+        local tp = te.position
+        local d2 = (tp.x - hp.x) ^ 2 + (tp.y - hp.y) ^ 2
+        if d2 <= r2 then
+          local tinv = te.get_inventory(defines.inventory.crafter_output)
+          if tinv and tinv.get_item_count("colony-water") > 0 then sat.water = true; break end
+        end
       end
     end
   end

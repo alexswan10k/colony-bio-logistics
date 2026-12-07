@@ -316,7 +316,7 @@ events.on(M.ORDER_INPUT, function(ev)
   local surface = player.surface
   if not (surface and surface.valid) then return end
   local raw = ev.cursor_position or player.position or {x = 0, y = 0}
-  local pos = {x = raw.x or 0, y = raw.y or 0}
+  local pos = {x = tonumber(raw.x) or 0, y = tonumber(raw.y) or 0}
   local kind, enemy_un, enemy = model.ORDERS.MOVE, nil, nil
   local okf, found = pcall(function()
     return surface.find_entities_filtered{position = pos,

@@ -150,6 +150,7 @@ end
 
 -- Post new or changed alerts, re-post stale ones, clear the ones whose problem went away.
 local function sync_alerts(colony, problems)
+  problems = problems or {}
   local old = colony.alerted or {}
   if next(problems) == nil and next(old) == nil then
     colony.alerted = old

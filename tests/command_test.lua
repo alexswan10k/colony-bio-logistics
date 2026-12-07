@@ -245,6 +245,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.commands[4].radius, 8)
   end)
 
+  it("plan attack with nil target produces nil target_un", function()
+    local r = command.plan({1}, command.ORDERS.ATTACK, nil, 0)
+    eq(r.states[1].state, "commanded")
+    eq(r.commands[1].kind, "attack")
+    eq(r.commands[1].target_un, nil)
+  end)
+
   it("plan defaults missing context to idle job with no colony or owner", function()
     local r = command.plan({7}, command.ORDERS.MOVE, {position = {x = 1, y = 2}}, 5)
     eq(r.states[7].job, "idle")

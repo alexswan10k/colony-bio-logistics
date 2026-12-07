@@ -194,6 +194,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.radius, 1.5)
   end)
 
+  it("command_for preserves explicit zero radius", function()
+    local cmd = command.command_for(command.ORDERS.MOVE, {position = {x = 1, y = 2}, radius = 0})
+    eq(cmd.kind, "go_to_location")
+    eq(cmd.radius, 0)
+  end)
+
   it("command_for attack with nil target has no target_un", function()
     local cmd = command.command_for(command.ORDERS.ATTACK, nil)
     eq(cmd.kind, "attack")

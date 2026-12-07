@@ -47,7 +47,11 @@ end
 -- and recharge are pure armour-model rules, applied by the single damage handler and the scan below.
 local function set_armour(gear, item, q)
   gear.armour, gear.armour_quality = item, q
-  if armour.is_shield(item) then gear.shield = armour.SHIELD_CAPACITY end
+  if armour.is_shield(item) then
+    gear.shield = armour.SHIELD_CAPACITY
+  else
+    gear.shield = nil
+  end
 end
 
 -- Colony stock, with item qualities, read from the Town Hall. Gear is issued from (and ammo spent out of)

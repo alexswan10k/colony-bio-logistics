@@ -259,6 +259,11 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.destination.x, 0)
     eq(cmd.destination.y, 0)
     eq(cmd.radius, 1.5)
+
+    local empty = command.command_for(command.ORDERS.MOVE, {})
+    eq(empty.destination.x, 0)
+    eq(empty.destination.y, 0)
+    eq(empty.radius, 1.5)
   end)
 
   it("command_for preserves explicit zero radius", function()

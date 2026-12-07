@@ -95,7 +95,7 @@ end
 -- What the adapter must undo before it overwrites unit_state. Pure data; the input is never mutated.
 -- `work.release` handles carry/claim/car/trailer; hut slot, sprite and label belong to the command adapter.
 function M.abort_intents(st)
-  st = st or {}
+  if type(st) ~= "table" then st = {} end
   return {
     release_carry = st.carry ~= nil,
     free_hut_slot = st.hut ~= nil,
@@ -164,7 +164,7 @@ function M.plan(selection, kind, target, tick, ctx)
 end
 
 function M.is_commanded(st)
-  return st ~= nil and st.state == "commanded"
+  return type(st) == "table" and st.state == "commanded"
 end
 
 function M.expired(st, tick)

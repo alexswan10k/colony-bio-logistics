@@ -535,6 +535,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.is_commanded({state = "working"}), false)
     eq(command.is_commanded(nil), false)
     eq(command.is_commanded({}), false)
+    eq(command.is_commanded("commanded"), false)
   end)
 
   it("is_colony_unit accepts only colonist and militia names", function()

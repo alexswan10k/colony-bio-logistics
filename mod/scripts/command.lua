@@ -33,7 +33,7 @@ local function entity_of(un)
   return e and e.valid and e or nil
 end
 
-local function clear_markers(_pi, marks)
+local function clear_markers(marks)
   for _, obj in ipairs(marks or {}) do
     if obj and obj.valid then obj.destroy() end
   end
@@ -41,7 +41,7 @@ end
 
 local function draw_markers(pi, units)
   local s = state()
-  clear_markers(pi, s.markers[pi])
+  clear_markers(s.markers[pi])
   local marks = {}
   for _, un in ipairs(units) do
     local e = entity_of(un)
@@ -165,7 +165,7 @@ local function apply(pi, kind, target)
     end
     local old_marks = s.markers[pi]
     s.selection[pi], s.markers[pi] = nil, nil
-    clear_markers(pi, old_marks)
+    clear_markers(old_marks)
     notify(player, pos, "colony-message.command-stopped", stopped)
     return stopped
   end
@@ -338,7 +338,7 @@ local function disconnect(ev)
   local pi = ev.player_index
   local s = state()
   local out = model.drop_player(s, pi)
-  clear_markers(pi, out.markers_removed)
+  clear_markers(out.markers_removed)
   s.selection, s.markers, s.owner = out.selection, out.markers, out.owner
   for _, un in ipairs(out.released) do release_lease(un, true) end
   if #out.released > 0 then game.print({"colony-message.command-disconnected"}) end

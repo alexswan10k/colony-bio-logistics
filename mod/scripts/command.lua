@@ -41,7 +41,10 @@ local function clear_markers(marks)
     return
   end
   for _, obj in ipairs(marks) do
-    if obj and obj.valid then pcall(function() obj.destroy() end) end
+    if type(obj) == "table" or type(obj) == "userdata" then
+      local ok, valid = pcall(function() return obj.valid end)
+      if ok and valid then pcall(function() obj.destroy() end) end
+    end
   end
 end
 
@@ -87,7 +90,10 @@ local function clear_carry_sprite(un)
   if cur == nil then return end
   if type(cur) == "table" then
     local obj = cur.obj or (cur.valid ~= nil and cur) or nil
-    if obj and obj.valid then pcall(function() obj.destroy() end) end
+    if type(obj) == "table" or type(obj) == "userdata" then
+      local ok, valid = pcall(function() return obj.valid end)
+      if ok and valid then pcall(function() obj.destroy() end) end
+    end
   else
     local ok, valid = pcall(function() return cur.valid end)
     if ok and valid then pcall(function() cur.destroy() end) end

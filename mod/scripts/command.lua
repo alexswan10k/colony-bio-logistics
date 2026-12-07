@@ -308,7 +308,9 @@ events.on(defines.events.on_player_selected_area, function(ev)
   local s = state()
   local ids = {}
   for _, e in ipairs(ev.entities or {}) do
-    if e and e.valid and model.is_colony_unit(e.name) then ids[#ids + 1] = e.unit_number end
+    if e and e.valid and model.is_colony_unit(e.name) and e.unit_number ~= nil then
+      ids[#ids + 1] = e.unit_number
+    end
   end
   local units = model.select(s.selection[pi], ids, "set")
   s.selection[pi] = units

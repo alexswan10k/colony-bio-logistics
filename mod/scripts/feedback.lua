@@ -313,9 +313,10 @@ function M.tick(data)
   local colony_id = data and data.colony_id
   if colony_id == nil then return end
   local colony = storage.colonies and storage.colonies[colony_id]
-  if not (colony and colony.hall and colony.hall.valid) then return end
+  if type(colony) ~= "table" then return end
   colony.feedback_at = game.tick
   scheduler.after(M.TICKS, "feedback.tick", {colony_id = colony_id})
+  if not (colony.hall and colony.hall.valid) then return end
   M.update(colony)
 end
 scheduler.register("feedback.tick", M.tick)

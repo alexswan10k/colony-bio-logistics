@@ -131,10 +131,14 @@ scheduler.register("command.watchdog", function()
     if not model.is_commanded(st) then
       s.leased[un], s.owner[un] = nil, nil
     else
-      local e = entity_of(un)
-      local night = e and e.valid and work.is_sleep_time(e.surface)
-      if model.expired(st, game.tick) or night then
-        release_lease(un, true)   -- orders yield to sleep; nightfall takes the unit back
+      if model.expired(st, game.tick) then
+        release_lease(un, true)
+      else
+        local e = entity_of(un)
+        local night = e and e.valid and work.is_sleep_time(e.surface)
+        if night then
+          release_lease(un, true)   -- orders yield to sleep; nightfall takes the unit back
+        end
       end
     end
   end

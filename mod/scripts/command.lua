@@ -111,8 +111,10 @@ local function release_lease(un, halt)
   if halt then
     local e = entity_of(un)
     if e and e.valid and e.commandable then
-      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,
-        distraction = defines.distraction.none}
+      pcall(function()
+        e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,
+          distraction = defines.distraction.none}
+      end)
     end
   end
   if st.colony_id then scheduler.after(1, "command.reassign", {un = un, colony_id = st.colony_id}) end

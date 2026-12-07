@@ -370,6 +370,17 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[3], nil)
   end)
 
+  it("plan dedupes duplicate selection ids", function()
+    local r = command.plan({2, 2, 1, 2}, command.ORDERS.MOVE, {position = {x = 0, y = 0}}, 1)
+    eq(r.states[1].until_tick, 1 + command.LEASE_TICKS)
+    eq(r.states[2].until_tick, 1 + command.LEASE_TICKS)
+    eq(r.commands[1].kind, "go_to_location")
+    eq(r.commands[2].kind, "go_to_location")
+    local n = 0
+    for _ in pairs(r.states) do n = n + 1 end
+    eq(n, 2)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

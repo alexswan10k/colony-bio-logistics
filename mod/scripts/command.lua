@@ -178,7 +178,7 @@ local function apply(pi, kind, target)
   if kind ~= model.ORDERS.MOVE and kind ~= model.ORDERS.ATTACK_MOVE and kind ~= model.ORDERS.ATTACK and kind ~= model.ORDERS.STOP then
     return 0, #units
   end
-  local pos = target and target.position or player_pos
+  local pos = target and (target.position or target.destination) or player_pos
   pos = {x = (pos and pos.x) or 0, y = (pos and pos.y) or 0}
   local unit_state = storage.unit_state or {}
 

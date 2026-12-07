@@ -239,6 +239,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.radius, 0)
   end)
 
+  it("command_for preserves explicit zero radius for attack_move", function()
+    local cmd = command.command_for(command.ORDERS.ATTACK_MOVE, {position = {x = 1, y = 2}, radius = 0})
+    eq(cmd.kind, "attack_area")
+    eq(cmd.radius, 0)
+  end)
+
   it("command_for accepts destination field for move/attack-move", function()
     local move = command.command_for(command.ORDERS.MOVE, {destination = {x = 3, y = 4}})
     eq(move.destination.x, 3)

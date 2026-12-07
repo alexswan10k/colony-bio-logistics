@@ -361,6 +361,14 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[6].lease_owner, 7)
   end)
 
+  it("plan treats missing per-unit context keys as nil/default", function()
+    local r = command.plan({1}, command.ORDERS.MOVE, {position = {x = 0, y = 0}}, 1,
+      {colonies = {[2] = 9}, jobs = {[2] = "guard"}, owner = 5})
+    eq(r.states[1].colony_id, nil)
+    eq(r.states[1].job, "idle")
+    eq(r.states[1].lease_owner, 5)
+  end)
+
   it("plan does not mutate context tables", function()
     local colonies = {[1] = 10}
     local jobs = {[1] = "guard"}

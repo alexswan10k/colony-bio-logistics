@@ -248,9 +248,11 @@ events.on(M.ORDER_INPUT, function(ev)
   if ct ~= defines.controllers.character and ct ~= defines.controllers.god then return end
   local stack = player.cursor_stack
   if not (stack and stack.valid_for_read and stack.name == M.TOOL) then return end
+  local surface = player.surface
+  if not (surface and surface.valid) then return end
   local pos = ev.cursor_position or player.position
   local kind, enemy_un, enemy = model.ORDERS.MOVE, nil, nil
-  local found = player.surface.find_entities_filtered{position = pos,
+  local found = surface.find_entities_filtered{position = pos,
     radius = model.CLICK_TARGET_RADIUS, force = "enemy",
     type = {"unit", "turret", "unit-spawner"}}
   local best

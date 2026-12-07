@@ -312,17 +312,17 @@ events.on(defines.events.on_player_selected_area, function(ev)
 end)
 
 events.on(defines.events.on_player_alt_selected_area, function(ev)
-  if ev.item ~= M.TOOL then return end
+  if ev.item ~= M.TOOL or ev.player_index == nil then return end
   apply(ev.player_index, model.ORDERS.MOVE, {position = centre(ev.area)})
 end)
 
 events.on(defines.events.on_player_reverse_selected_area, function(ev)
-  if ev.item ~= M.TOOL then return end
+  if ev.item ~= M.TOOL or ev.player_index == nil then return end
   apply(ev.player_index, model.ORDERS.ATTACK_MOVE, {position = centre(ev.area), radius = 8})
 end)
 
 events.on(defines.events.on_player_alt_reverse_selected_area, function(ev)
-  if ev.item ~= M.TOOL then return end
+  if ev.item ~= M.TOOL or ev.player_index == nil then return end
   apply(ev.player_index, model.ORDERS.STOP, nil)
 end)
 

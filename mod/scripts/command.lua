@@ -149,7 +149,7 @@ local function apply(pi, kind, target)
   local player = game.get_player(pi)
   if #units == 0 then
     notify(player, player and player.position or {x = 0, y = 0}, "colony-message.command-none")
-    return 0
+    return 0, 0
   end
   local pos = target and target.position or (player and player.position) or {x = 0, y = 0}
 

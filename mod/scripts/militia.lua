@@ -342,8 +342,8 @@ local function scan(d)
     st.gear.shield = armour.shield_recharge(st.gear.shield, M.SCAN_TICKS)
   end
   if not (st.gear and st.gear.weapon) then
-    -- Nothing to fight with: hand the unit back to the workforce rather than leaving a permanent empty post.
-    work.assign(colony, d.un)
+    -- Nothing to fight with: stay idle but keep checking until a replacement weapon reaches stock.
+    scheduler.after(M.SCAN_TICKS + (d.un * 29) % 120, "militia.scan", {un = d.un})
     return
   end
   local pos, r = e.position, M.RANGE

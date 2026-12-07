@@ -487,12 +487,15 @@ describe("command whistle (order precedence, #58)", function()
 
   it("drop_player does not mutate input tables", function()
     local data = {selection = {[1] = {7}, [2] = {8}}, markers = {[1] = {"m1"}, [2] = {"m2"}}, owner = {[7] = 1, [8] = 2}}
-    command.drop_player(data, 1)
+    local out = command.drop_player(data, 1)
     eq(table.concat(data.selection[1], ","), "7")
     eq(table.concat(data.selection[2], ","), "8")
     eq(table.concat(data.markers[1], ","), "m1")
     eq(data.owner[7], 1)
     eq(data.owner[8], 2)
+    eq(out.selection == data.selection, false)
+    eq(out.markers == data.markers, false)
+    eq(out.owner == data.owner, false)
   end)
 
   it("labels are plain text and distinct for move vs attack", function()

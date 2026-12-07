@@ -226,6 +226,15 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[7].until_tick, 5 + command.LEASE_TICKS)
   end)
 
+  it("plan defaults missing target to origin move command", function()
+    local r = command.plan({3}, command.ORDERS.MOVE, nil, 0)
+    eq(r.states[3].state, "commanded")
+    eq(r.commands[3].kind, "go_to_location")
+    eq(r.commands[3].destination.x, 0)
+    eq(r.commands[3].destination.y, 0)
+    eq(r.commands[3].radius, 1.5)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

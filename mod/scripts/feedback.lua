@@ -224,6 +224,7 @@ function M.update(colony)
     end
   end
   local stock = colony_mod.stock_table(colony)
+  if type(stock) ~= "table" then stock = {} end
   local haul_rank = jobs.effective(colony.priority).haul or 1
   for _, h in pairs(colony.huts) do
     if h and h.entity and h.entity.valid and h.job ~= "research" then   -- labs keep their own staffed/unstaffed status

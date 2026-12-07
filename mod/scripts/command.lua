@@ -261,7 +261,7 @@ local function apply(pi, kind, target)
         if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
         storage.unit_state[un] = next_state
         e.commandable.set_command(engine)
-        work.set_label(e, model.label_for(kind), true)
+        pcall(work.set_label, e, model.label_for(kind), true)
         s.leased[un], s.owner[un] = true, pi
         ordered = ordered + 1
       end

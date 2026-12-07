@@ -184,7 +184,8 @@ local function apply(pi, kind, target)
     return 0, 0
   end
   if kind ~= model.ORDERS.MOVE and kind ~= model.ORDERS.ATTACK_MOVE and kind ~= model.ORDERS.ATTACK and kind ~= model.ORDERS.STOP then
-    return 0, #units
+    -- Unknown kind falls back to a stop command in the model; treat as STOP to avoid a leased stop mismatch.
+    kind = model.ORDERS.STOP
   end
   local pos = target and (target.position or target.destination) or player_pos
   pos = {x = tonumber(pos and pos.x) or 0, y = tonumber(pos and pos.y) or 0}

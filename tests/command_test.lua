@@ -380,6 +380,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(out.owner[8], 3)
   end)
 
+  it("drop_player returns released leases in sorted order", function()
+    local out = command.drop_player({owner = {[10] = 1, [2] = 1, [7] = 2}}, 1)
+    eq(table.concat(out.released, ","), "2,10")
+    eq(out.owner[7], 2)
+  end)
+
   it("drop_player removes only the player's markers when no leases or selection exist", function()
     local out = command.drop_player({markers = {[1] = {"m1"}, [2] = {"m2"}}}, 1)
     eq(table.concat(out.markers_removed, ","), "m1")

@@ -222,7 +222,8 @@ local function apply(pi, kind, target)
           cmd.target = game.get_entity_by_unit_number(cmd.target_un)
         end
       end
-      local engine = engine_command.to_engine(cmd)
+      local resolved = cmd.kind ~= "attack" or (cmd.target and cmd.target.valid)
+      local engine = resolved and engine_command.to_engine(cmd) or nil
       if engine and e.commandable then
         local intents = model.abort_intents(st)
         -- Free the hut post BEFORE work.release so its research-lab status recount sees the smaller crew.

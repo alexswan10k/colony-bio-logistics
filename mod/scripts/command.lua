@@ -91,7 +91,6 @@ local function release_lease(un, halt)
   s.leased[un], s.owner[un] = nil, nil
   local st = storage.unit_state and storage.unit_state[un]
   if not model.is_commanded(st) then return end
-  local e = entity_of(un)
   -- A commanded colonist can still ACQUIRE goods while leased: work.lua's kill-credit handler
   -- (on_entity_died) keys only on `job == "hunt"`, never on state, so a hunter that shoots under an
   -- Attack-Move order appends meat to the commanded state's `carry`. Same hazard for any future
@@ -104,9 +103,12 @@ local function release_lease(un, halt)
   -- M3 militia (#55): gear is pure data on unit_state, not an entity inventory. Carry it through the lease
   -- so a returned militia is still armed (abort_intents handed it to the lease; return it to the idle state).
   storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = st.gear}
-  if halt and e and e.valid then
-    e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,
-      distraction = defines.distraction.none}
+  if halt then
+    local e = entity_of(un)
+    if e and e.valid then
+      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,
+        distraction = defines.distraction.none}
+    end
   end
   if st.colony_id then scheduler.after(1, "command.reassign", {un = un, colony_id = st.colony_id}) end
 end
@@ -158,12 +160,7 @@ local function apply(pi, kind, target)
     local stopped = 0
     for _, un in ipairs(units) do
       if model.is_commanded(storage.unit_state and storage.unit_state[un]) then
-        local e = entity_of(un)
-        if e and e.valid then
-          e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,
-            distraction = defines.distraction.none}
-        end
-        release_lease(un, false)
+        release_lease(un, true)
         stopped = stopped + 1
       end
     end

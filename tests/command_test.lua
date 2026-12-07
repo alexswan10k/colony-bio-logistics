@@ -266,6 +266,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(empty.radius, 1.5)
   end)
 
+  it("command_for stop ignores target payload", function()
+    local cmd = command.command_for(command.ORDERS.STOP, {position = {x = 9, y = 9}})
+    eq(cmd.kind, "stop")
+    eq(cmd.ticks_to_wait, 0)
+    eq(cmd.distraction, "none")
+  end)
+
   it("command_for preserves explicit zero radius", function()
     local cmd = command.command_for(command.ORDERS.MOVE, {position = {x = 1, y = 2}, radius = 0})
     eq(cmd.kind, "go_to_location")

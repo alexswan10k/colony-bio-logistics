@@ -86,15 +86,12 @@ end
 function M.return_gear(colony, st, un)
   local gear = st and st.gear
   if not gear then return end
-  local hall = colony and colony.hall
   local source = colony and colony.armories and gear.source_armory
     and colony.armories[gear.source_armory] or nil
   for _, item in ipairs({gear.weapon, gear.armour}) do
     if item then
-      -- A mined or full Armory falls back to the hall, so gear is never dropped with its owner.
-      if not (source and armory.put(colony, source, item, 1) > 0) and hall and hall.valid then
-        hall.insert{name = item, count = 1}
-      end
+      -- `armory.put` tries the source Armory first and falls back to the hall if it is mined/full/absent.
+      armory.put(colony, source, item, 1)
     end
   end
   st.gear = nil

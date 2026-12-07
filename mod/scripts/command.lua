@@ -306,11 +306,13 @@ events.on(M.ORDER_INPUT, function(ev)
   local raw = ev.cursor_position or player.position or {x = 0, y = 0}
   local pos = {x = raw.x or 0, y = raw.y or 0}
   local kind, enemy_un, enemy = model.ORDERS.MOVE, nil, nil
-  local found = surface.find_entities_filtered{position = pos,
-    radius = model.CLICK_TARGET_RADIUS, force = "enemy",
-    type = {"unit", "turret", "unit-spawner"}}
+  local okf, found = pcall(function()
+    return surface.find_entities_filtered{position = pos,
+      radius = model.CLICK_TARGET_RADIUS, force = "enemy",
+      type = {"unit", "turret", "unit-spawner"}}
+  end)
   local best
-  for _, e in ipairs(found or {}) do
+  for _, e in ipairs((okf and found) or {}) do
     if e and e.valid and e.position and e.unit_number ~= nil then
       local dx, dy = (e.position.x or 0) - pos.x, (e.position.y or 0) - pos.y
       local d = dx * dx + dy * dy

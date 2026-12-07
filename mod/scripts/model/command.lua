@@ -142,13 +142,14 @@ function M.plan(selection, kind, target, tick, ctx)
   ctx, target, tick = ctx or {}, target or {}, tick or 0
   local states, commands = {}, {}
   local stop = kind == M.ORDERS.STOP
+  local colonies, jobs, owner = ctx.colonies, ctx.jobs, ctx.owner
   for _, un in ipairs(to_list(selection)) do
     if not stop then
       states[un] = {
-        colony_id = ctx.colonies and ctx.colonies[un] or nil,
-        job = ctx.jobs and ctx.jobs[un] or "idle",
+        colony_id = colonies and colonies[un] or nil,
+        job = jobs and jobs[un] or "idle",
         state = "commanded", order = kind, until_tick = tick + M.LEASE_TICKS,
-        lease_owner = ctx.owner,
+        lease_owner = owner,
       }
     end
     commands[un] = M.command_for(kind, target)

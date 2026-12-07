@@ -21,7 +21,10 @@ M.STOP_INPUT = "colony-command-stop"
 local function state()
   storage.command = storage.command or {}
   local s = storage.command
-  s.selection, s.markers, s.owner, s.leased = s.selection or {}, s.markers or {}, s.owner or {}, s.leased or {}
+  if type(s.selection) ~= "table" then s.selection = {} end
+  if type(s.markers) ~= "table" then s.markers = {} end
+  if type(s.owner) ~= "table" then s.owner = {} end
+  if type(s.leased) ~= "table" then s.leased = {} end
   return s
 end
 

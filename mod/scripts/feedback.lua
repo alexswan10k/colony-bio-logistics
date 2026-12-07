@@ -160,16 +160,18 @@ local function sync_alerts(colony, problems)
   end
   local now = {}
   for un, pr in pairs(problems) do
-    local prev = old[un]
-    local sig = serpent.line(pr.message)
-    if prev and prev.sig == sig and game.tick - prev.at < M.REALERT_TICKS then
-      now[un] = prev
-    else
-      for _, p in ipairs(players) do
-        p.remove_alert{entity = pr.entity, type = defines.alert_type.custom}
-        p.add_custom_alert(pr.entity, {type = "item", name = pr.icon}, pr.message, true)
+    if pr.entity and pr.entity.valid then
+      local prev = old[un]
+      local sig = serpent.line(pr.message)
+      if prev and prev.sig == sig and game.tick - prev.at < M.REALERT_TICKS then
+        now[un] = prev
+      else
+        for _, p in ipairs(players) do
+          p.remove_alert{entity = pr.entity, type = defines.alert_type.custom}
+          p.add_custom_alert(pr.entity, {type = "item", name = pr.icon}, pr.message, true)
+        end
+        now[un] = {entity = pr.entity, sig = sig, at = game.tick}
       end
-      now[un] = {entity = pr.entity, sig = sig, at = game.tick}
     end
   end
   for un, prev in pairs(old) do

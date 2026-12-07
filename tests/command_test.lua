@@ -180,6 +180,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.commands[2].kind, "stop")
   end)
 
+  it("STOP accepts map-form selection", function()
+    local r = command.plan({[3] = true, [1] = true}, command.ORDERS.STOP, nil, 50)
+    eq(next(r.states), nil)
+    eq(r.commands[1].kind, "stop")
+    eq(r.commands[3].kind, "stop")
+  end)
+
   it("command_for falls back to stop for unknown kinds", function()
     local cmd = command.command_for("not-an-order", {position = {x = 1, y = 2}})
     eq(cmd.kind, "stop")

@@ -153,8 +153,9 @@ scheduler.register("command.watchdog", function()
   local s = state()
   s.watchdog = false
   local units = model.to_list(s.leased)
+  local unit_state = storage.unit_state or {}
   for _, un in ipairs(units) do
-    local st = storage.unit_state and storage.unit_state[un]
+    local st = unit_state[un]
     if not model.is_commanded(st) then
       s.leased[un], s.owner[un] = nil, nil
     else

@@ -281,6 +281,7 @@ local function apply(pi, kind, target)
         if ok_cmd then
           local intents = abort_active(un, st)
           next_state.gear = intents.gear
+          if type(storage.unit_state) ~= "table" then storage.unit_state = {} end
           storage.unit_state[un] = next_state
           pcall(work.set_label, e, label, true)
           s.leased[un], s.owner[un] = true, pi

@@ -173,17 +173,19 @@ local function apply(pi, kind, target)
   local colonies, jobs, candidates = {}, {}, {}
   for _, un in ipairs(units) do
     local st = storage.unit_state and storage.unit_state[un]
-    local e = entity_of(un)
-    if st and e and model.is_colony_unit(e.name) then
-      local ctx = {
-        is_child = storage.age and storage.age[un] and storage.age[un].stage == "child",
-        is_truck = storage.trucks and storage.trucks[un] ~= nil,
-        is_commuter = storage.commuters and storage.commuters[un] ~= nil,
-        driving = st.state == "driving",
-      }
-      if model.commandable(st, ctx) then
-        candidates[#candidates + 1] = un
-        colonies[un], jobs[un] = st.colony_id, st.job
+    if st then
+      local e = entity_of(un)
+      if e and model.is_colony_unit(e.name) then
+        local ctx = {
+          is_child = storage.age and storage.age[un] and storage.age[un].stage == "child",
+          is_truck = storage.trucks and storage.trucks[un] ~= nil,
+          is_commuter = storage.commuters and storage.commuters[un] ~= nil,
+          driving = st.state == "driving",
+        }
+        if model.commandable(st, ctx) then
+          candidates[#candidates + 1] = un
+          colonies[un], jobs[un] = st.colony_id, st.job
+        end
       end
     end
   end

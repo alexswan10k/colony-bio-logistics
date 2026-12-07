@@ -136,7 +136,7 @@ local function release_lease(un, halt)
   local st = storage.unit_state and storage.unit_state[un]
   if not model.is_commanded(st) then return end
   local intents = abort_active(un, st)
-  storage.unit_state = storage.unit_state or {}
+  if type(storage.unit_state) ~= "table" then storage.unit_state = {} end
   storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = intents.gear}
   if halt then
     local e = entity_of(un)

@@ -40,6 +40,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(table.concat(command.select({[1] = true, [2] = true, [3] = true}, {2}, "remove"), ","), "1,3")
     eq(table.concat(command.select({1, 2, 3}, {{un = 2}}, "remove"), ","), "1,3")
     eq(table.concat(command.select({1}, {2}, "bogus"), ","), "1,2")
+    eq(table.concat(command.select({1, 2}, {}, "set"), ","), "")
   end)
 
   it("to_list normalizes nil, map and array forms deterministically", function()

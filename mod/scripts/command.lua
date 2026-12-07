@@ -237,6 +237,7 @@ local function apply(pi, kind, target)
     {colonies = colonies, jobs = jobs, owner = pi}) or {}
   local plan_states = plan.states or {}
   local plan_commands = plan.commands or {}
+  local label = model.label_for(kind)
   local ordered = 0
   for _, un in ipairs(candidates) do
     local st = unit_state[un]
@@ -272,7 +273,7 @@ local function apply(pi, kind, target)
         if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
         storage.unit_state[un] = next_state
         e.commandable.set_command(engine)
-        pcall(work.set_label, e, model.label_for(kind), true)
+        pcall(work.set_label, e, label, true)
         s.leased[un], s.owner[un] = true, pi
         ordered = ordered + 1
       end

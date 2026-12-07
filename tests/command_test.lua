@@ -598,6 +598,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(out.owner[3], nil)
     eq(next(out.selection), nil)
     eq(next(out.markers_removed), nil)
+    eq(next(out.leased), nil)
   end)
 
   it("drop_player keeps all owners when none belong to the player", function()

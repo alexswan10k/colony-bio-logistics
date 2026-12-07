@@ -428,6 +428,19 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[1].lease_owner, 5)
   end)
 
+  it("plan carries attack context and lease fields", function()
+    local r = command.plan({9}, command.ORDERS.ATTACK, {enemy_un = 77}, 10,
+      {colonies = {[9] = 4}, jobs = {[9] = "militia"}, owner = 2})
+    local st = r.states[9]
+    eq(st.colony_id, 4)
+    eq(st.job, "militia")
+    eq(st.lease_owner, 2)
+    eq(st.order, command.ORDERS.ATTACK)
+    eq(st.until_tick, 10 + command.LEASE_TICKS)
+    eq(r.commands[9].kind, "attack")
+    eq(r.commands[9].target_un, 77)
+  end)
+
   it("plan does not mutate context tables", function()
     local colonies = {[1] = 10}
     local jobs = {[1] = "guard"}

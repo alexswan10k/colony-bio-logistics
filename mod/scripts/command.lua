@@ -189,7 +189,7 @@ local function apply(pi, kind, target)
     -- normally working colonist merely removes it from the selection and leaves work.lua's state machine alone.
     local stopped = 0
     for _, un in ipairs(units) do
-      if model.is_commanded(unit_state[un]) then
+      if type(un) == "number" and model.is_commanded(unit_state[un]) then
         release_lease(un, true)
         stopped = stopped + 1
       end

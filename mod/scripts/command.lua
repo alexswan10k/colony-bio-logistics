@@ -291,10 +291,6 @@ local function apply(pi, kind, target)
           if is_stop_cmd then
             if model.is_commanded(st) then
               release_lease(un, false)
-            else
-              s.leased[un], s.owner[un] = nil, nil
-              work.clear_label(un)
-              clear_carry_sprite(un)
             end
           else
             local intents = abort_active(un, st)

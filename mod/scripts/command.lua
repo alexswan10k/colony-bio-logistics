@@ -167,7 +167,7 @@ local function apply(pi, kind, target)
     s.selection[pi], s.markers[pi] = nil, nil
     clear_markers(old_marks)
     notify(player, pos, "colony-message.command-stopped", stopped)
-    return stopped
+    return stopped, #units - stopped
   end
 
   local colonies, jobs, candidates = {}, {}, {}

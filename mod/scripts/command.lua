@@ -250,7 +250,8 @@ events.on(M.ORDER_INPUT, function(ev)
   if not (stack and stack.valid_for_read and stack.name == M.TOOL) then return end
   local surface = player.surface
   if not (surface and surface.valid) then return end
-  local pos = ev.cursor_position or player.position
+  local raw = ev.cursor_position or player.position or {x = 0, y = 0}
+  local pos = {x = raw.x or 0, y = raw.y or 0}
   local kind, enemy_un, enemy = model.ORDERS.MOVE, nil, nil
   local found = surface.find_entities_filtered{position = pos,
     radius = model.CLICK_TARGET_RADIUS, force = "enemy",

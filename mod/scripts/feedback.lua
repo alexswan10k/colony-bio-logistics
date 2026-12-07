@@ -194,6 +194,7 @@ local function sync_alerts(colony, problems)
 end
 
 function M.update(colony)
+  if type(colony) ~= "table" then return end
   local problems = {}
   local function report(e, r, label, icon)
     if not (e and e.valid) then return end

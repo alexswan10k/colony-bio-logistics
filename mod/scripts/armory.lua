@@ -140,7 +140,7 @@ function M.clear_equipped(colony, un)
 end
 
 --- Equipped militia currently answered by this Armory. Stale claims are pruned lazily (no per-tick sweep):
---- a claim lives only while an on-duty militia still holds weapon/armour and names this Armory as its source.
+--- a claim lives only while an on-duty militia still holds weapon/armour sourced from this Armory.
 ---@param colony table
 ---@param a table
 ---@return integer
@@ -151,8 +151,14 @@ function M.equipped_count(colony, a)
     local st = storage.unit_state and storage.unit_state[un]
     local e = colony.colonists and colony.colonists[un]
     local gear = st and st.gear
-    if st and st.job == "militia" and gear and gear.source_armory == a.entity.unit_number
-        and (gear.weapon or gear.armour) and e and e.valid
+    local weapon_source = gear and gear.weapon_source_armory
+    if weapon_source == nil and gear then weapon_source = gear.source_armory end   -- saved games
+    local armour_source = gear and gear.armour_source_armory
+    if armour_source == nil and gear then armour_source = gear.source_armory end   -- saved games
+    local armory_un = a.entity and a.entity.unit_number
+    local weapon_from_armory = gear and gear.weapon and weapon_source == armory_un
+    local armour_from_armory = gear and gear.armour and armour_source == armory_un
+    if st and st.job == "militia" and (weapon_from_armory or armour_from_armory) and e and e.valid
         and (st.state == "militia-hold" or st.state == "militia-fight") then
       n = n + 1
     else

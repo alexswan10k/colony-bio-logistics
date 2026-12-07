@@ -86,14 +86,17 @@ end
 function M.return_gear(colony, st, un)
   local gear = st and st.gear
   if not gear then return end
-  local source = colony and colony.armories and gear.source_armory
-    and colony.armories[gear.source_armory] or nil
-  for _, item in ipairs({gear.weapon, gear.armour}) do
-    if item then
-      -- `armory.put` tries the source Armory first and falls back to the hall if it is mined/full/absent.
-      armory.put(colony, source, item, 1)
-    end
+  local armories = colony and colony.armories or {}
+  local function return_item(item, source_field)
+    if not item then return end
+    local source_un = gear[source_field]
+    if source_un == nil then source_un = gear.source_armory end   -- saved games predate per-item provenance
+    local source = source_un and armories[source_un] or nil
+    -- `armory.put` tries the source Armory first and falls back to the hall if it is mined/full/absent.
+    armory.put(colony or {}, source, item, 1)
   end
+  return_item(gear.weapon, "weapon_source_armory")
+  return_item(gear.armour, "armour_source_armory")
   st.gear = nil
   if colony then
     armory.clear_equipped(colony, un)
@@ -130,10 +133,13 @@ function M.issue_gear(colony, st, e, opts)
       for _, g in ipairs(grants) do
         if armory.take(a, g.item, g.count) > 0 then
           local q = quals[g.item] or "normal"
+          local source_un = a.entity and a.entity.unit_number or nil
           if militia_model.WEAPONS[g.item] and not gear.weapon then
             gear.weapon, gear.quality, gear.uses, gear.ammo_count = g.item, q, 0, 0
+            gear.weapon_source_armory = source_un
           elseif not gear.armour then
             set_armour(gear, g.item, q)
+            gear.armour_source_armory = source_un
           end
           got_source = a
         end
@@ -152,10 +158,12 @@ function M.issue_gear(colony, st, e, opts)
     if opts.weapon then
       weapon, wq = opts.weapon, opts.quality or "normal"
       gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
+      gear.weapon_source_armory = false
     else
       weapon, wq = militia_model.best_gear(counts, quals)
       if weapon and (remove_from_hall(colony, weapon, 1) or 0) > 0 then
         gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
+        gear.weapon_source_armory = false
       end
     end
   end
@@ -164,10 +172,12 @@ function M.issue_gear(colony, st, e, opts)
     if opts.armour then
       arm, aq = opts.armour, opts.armour_quality or "normal"
       set_armour(gear, arm, aq or "normal")
+      gear.armour_source_armory = false
     else
       arm, aq = armour.best(counts, quals)
       if arm and (remove_from_hall(colony, arm, 1) or 0) > 0 then
         set_armour(gear, arm, aq or "normal")
+        gear.armour_source_armory = false
       end
     end
   end

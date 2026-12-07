@@ -280,6 +280,12 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.distraction, "none")
   end)
 
+  it("command_for defaults missing coordinate components to zero", function()
+    local cmd = command.command_for(command.ORDERS.MOVE, {position = {x = 5}})
+    eq(cmd.destination.x, 5)
+    eq(cmd.destination.y, 0)
+  end)
+
   it("command_for attack returns only attack fields", function()
     local cmd = command.command_for(command.ORDERS.ATTACK, {enemy_un = 9, position = {x = 1, y = 2}})
     eq(cmd.kind, "attack")

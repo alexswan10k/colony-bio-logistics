@@ -271,7 +271,11 @@ local function apply(pi, kind, target)
         end
       end
       local resolved = cmd.kind ~= "attack" or (cmd.target and cmd.target.valid)
-      local engine = resolved and engine_command.to_engine(cmd) or nil
+      local engine = nil
+      if resolved then
+        local ok_engine, built = pcall(engine_command.to_engine, cmd)
+        if ok_engine then engine = built end
+      end
       if engine and e.commandable then
         local ok_cmd = pcall(function() e.commandable.set_command(engine) end)
         if ok_cmd then

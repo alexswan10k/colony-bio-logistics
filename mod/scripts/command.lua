@@ -161,13 +161,14 @@ local function apply(pi, kind, target)
     return 0, 0
   end
   local pos = target and target.position or player_pos
+  local unit_state = storage.unit_state or {}
 
   if kind == model.ORDERS.STOP then
     -- Only leased units are halted. Stopping a colonist mid-haul would strand its trip state, so a stop on a
     -- normally working colonist merely removes it from the selection and leaves work.lua's state machine alone.
     local stopped = 0
     for _, un in ipairs(units) do
-      if model.is_commanded(storage.unit_state and storage.unit_state[un]) then
+      if model.is_commanded(unit_state[un]) then
         release_lease(un, true)
         stopped = stopped + 1
       end
@@ -181,7 +182,7 @@ local function apply(pi, kind, target)
 
   local colonies, jobs, candidates = {}, {}, {}
   for _, un in ipairs(units) do
-    local st = storage.unit_state and storage.unit_state[un]
+    local st = unit_state[un]
     if st then
       local e = entity_of(un)
       if e and model.is_colony_unit(e.name) then
@@ -207,7 +208,7 @@ local function apply(pi, kind, target)
     {colonies = colonies, jobs = jobs, owner = pi})
   local ordered = 0
   for _, un in ipairs(candidates) do
-    local st = storage.unit_state[un]
+    local st = unit_state[un]
     local e = entity_of(un)
     local cmd = plan.commands[un]
     local next_state = plan.states[un]

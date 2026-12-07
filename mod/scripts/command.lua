@@ -116,19 +116,23 @@ local function release_lease(un, halt)
   s.leased[un], s.owner[un] = nil, nil
   local st = storage.unit_state and storage.unit_state[un]
   if not model.is_commanded(st) then return end
+  local intents = model.abort_intents(st)
   -- A commanded colonist can still ACQUIRE goods while leased: work.lua's kill-credit handler
   -- (on_entity_died) keys only on `job == "hunt"`, never on state, so a hunter that shoots under an
   -- Attack-Move order appends meat to the commanded state's `carry`. Same hazard for any future
   -- subsystem that writes carry/car/trailer/site_key into a leased state. Funnel through work.release
   -- exactly as work.assign's normal back-to-work path does (work.lua:2433) so those goods reach the
   -- hall and every claim is undone before the fresh idle state replaces this one.
+  if intents.free_hut_slot and st.hut and st.hut.workers then st.hut.workers[un] = nil end
+  if intents.clear_carry_sprite then clear_carry_sprite(un) end
+  if intents.release_patrol and patrol_mod then patrol_mod.abort(un, st) end
   work.release(st)
   work.clear_label(un)
-  clear_carry_sprite(un)
   -- M3 militia (#55): gear is pure data on unit_state, not an entity inventory. Carry it through the lease
   -- so a returned militia is still armed (abort_intents handed it to the lease; return it to the idle state).
+  if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
   storage.unit_state = storage.unit_state or {}
-  storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = st.gear}
+  storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = intents.gear}
   if halt then
     local e = entity_of(un)
     if e and e.valid and e.commandable then

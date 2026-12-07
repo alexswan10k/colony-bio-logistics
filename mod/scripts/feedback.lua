@@ -161,7 +161,8 @@ local function sync_alerts(colony, problems)
   local hall = colony and colony.hall
   if hall and hall.valid and hall.force and hall.force.valid then
     for _, p in pairs(hall.force.connected_players) do
-      local setting = p.mod_settings["colony-alerts"]
+      local settings = p and p.mod_settings
+      local setting = settings and settings["colony-alerts"]
       if setting and setting.value then players[#players + 1] = p end
     end
   end

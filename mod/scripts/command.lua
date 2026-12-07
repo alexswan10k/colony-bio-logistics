@@ -268,7 +268,8 @@ local function apply(pi, kind, target)
     local e = entities[un]
     local cmd = plan_commands[un]
     local next_state = plan_states[un]
-    if st and e and e.valid and cmd and next_state then
+    local is_stop_cmd = cmd and cmd.kind == "stop"
+    if st and e and e.valid and cmd and (next_state or is_stop_cmd) then
       if cmd.target_un then
         local explicit = target and target.enemy
         if explicit and explicit.valid then
@@ -287,22 +288,34 @@ local function apply(pi, kind, target)
       if engine and e.commandable then
         local ok_cmd = pcall(function() e.commandable.set_command(engine) end)
         if ok_cmd then
-          local intents = abort_active(un, st)
-          next_state.gear = intents.gear
-          if type(storage.unit_state) ~= "table" then storage.unit_state = {} end
-          storage.unit_state[un] = next_state
-          pcall(work.set_label, e, label, true)
-          s.leased[un], s.owner[un] = true, pi
+          if is_stop_cmd then
+            if model.is_commanded(st) then
+              release_lease(un, false)
+            else
+              work.clear_label(un)
+            end
+          else
+            local intents = abort_active(un, st)
+            next_state.gear = intents.gear
+            if type(storage.unit_state) ~= "table" then storage.unit_state = {} end
+            storage.unit_state[un] = next_state
+            pcall(work.set_label, e, label, true)
+            s.leased[un], s.owner[un] = true, pi
+          end
           ordered = ordered + 1
         end
       end
     end
   end
   arm_watchdog()
-  local noun = kind == model.ORDERS.MOVE and "colony-message.command-move"
-    or (kind == model.ORDERS.ATTACK_MOVE and "colony-message.command-attack-move"
-      or "colony-message.command-attack")
-  notify(player, pos, "colony-message.command-ordered", ordered, {noun})
+  if kind == model.ORDERS.STOP then
+    notify(player, pos, "colony-message.command-stopped", ordered)
+  else
+    local noun = kind == model.ORDERS.MOVE and "colony-message.command-move"
+      or (kind == model.ORDERS.ATTACK_MOVE and "colony-message.command-attack-move"
+        or "colony-message.command-attack")
+    notify(player, pos, "colony-message.command-ordered", ordered, {noun})
+  end
   return ordered, #units - ordered
 end
 M.apply = apply   -- exposed for the m3_militia whistle regression case; no functions in storage

@@ -115,6 +115,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(command.commandable({state = "guarding-fight"}), true)
   end)
 
+  it("guard travel state aborts without patrol or hut-slot side effects", function()
+    local intents = command.abort_intents({state = "to_tower", job = "guard"})
+    eq(intents.release_patrol, false)
+    eq(intents.free_hut_slot, false)
+    eq(intents.release_gear_claim, false)
+  end)
+
   it("patrol intents flag route release", function()
     for _, state in ipairs({"patrolling", "patrol-engage"}) do
       local intents = command.abort_intents({state = state, job = "militia"})

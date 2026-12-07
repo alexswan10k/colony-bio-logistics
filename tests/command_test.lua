@@ -534,7 +534,7 @@ describe("command whistle (order precedence, #58)", function()
 
   it("disconnect cleanup drops one player's selection/markers and releases only their leases", function()
     local data = {selection = {[1] = {4, 7}, [2] = {9}},
-      markers = {[1] = {"a"}, [2] = {"b"}}, owner = {[4] = 1, [7] = 1, [9] = 2}}
+      markers = {[1] = {"a"}, [2] = {"b"}}, owner = {[4] = 1, [7] = 1, [9] = 2}, watchdog = true}
     local out = command.drop_player(data, 1)
     eq(out.selection[1], nil)
     eq(table.concat(out.selection[2], ","), "9")
@@ -542,6 +542,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(table.concat(out.markers_removed, ","), "a")
     eq(table.concat(out.released, ","), "4,7")
     eq(out.owner[9], 2)
+    eq(out.watchdog, true)
     eq(data.owner[4], 1, "input untouched")
     eq(command.drop_player(data, 3).released[1], nil)
   end)

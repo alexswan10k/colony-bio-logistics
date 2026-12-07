@@ -219,7 +219,7 @@ end
 function M.drop_player(data, pi)
   data = data or {}
   local out = {selection = {}, markers = {}, owner = {}, released = {},
-    markers_removed = data.markers and data.markers[pi] or {}}
+    markers_removed = data.markers and data.markers[pi] or {}, watchdog = data.watchdog}
   for idx, sel in pairs(data.selection or {}) do
     if idx ~= pi then out.selection[idx] = sel end
   end

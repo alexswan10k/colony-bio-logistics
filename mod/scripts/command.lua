@@ -117,7 +117,9 @@ local function release_lease(un, halt)
       end)
     end
   end
-  if st.colony_id then scheduler.after(1, "command.reassign", {un = un, colony_id = st.colony_id}) end
+  if type(st.colony_id) == "number" then
+    scheduler.after(1, "command.reassign", {un = un, colony_id = st.colony_id})
+  end
 end
 M.release_lease = release_lease   -- exposed for the s18_command regression case; no functions in storage
 

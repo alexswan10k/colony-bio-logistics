@@ -151,11 +151,12 @@ local function apply(pi, kind, target)
   local s = state()
   local units = model.to_list(s.selection[pi])
   local player = game.get_player(pi)
+  local player_pos = player and player.valid and player.position or {x = 0, y = 0}
   if #units == 0 then
-    notify(player, player and player.position or {x = 0, y = 0}, "colony-message.command-none")
+    notify(player, player_pos, "colony-message.command-none")
     return 0, 0
   end
-  local pos = target and target.position or (player and player.position) or {x = 0, y = 0}
+  local pos = target and target.position or player_pos
 
   if kind == model.ORDERS.STOP then
     -- Only leased units are halted. Stopping a colonist mid-haul would strand its trip state, so a stop on a

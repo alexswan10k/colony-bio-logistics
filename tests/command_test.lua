@@ -318,6 +318,13 @@ describe("command whistle (order precedence, #58)", function()
     eq(next(out.markers_removed), nil)
   end)
 
+  it("drop_player keeps all owners when none belong to the player", function()
+    local out = command.drop_player({owner = {[7] = 2, [8] = 3}}, 1)
+    eq(next(out.released), nil)
+    eq(out.owner[7], 2)
+    eq(out.owner[8], 3)
+  end)
+
   it("labels are plain text and distinct for move vs attack", function()
     truthy(command.label_for(command.ORDERS.MOVE):find("moving", 1, true))
     truthy(command.label_for(command.ORDERS.ATTACK):find("attacking", 1, true))

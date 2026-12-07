@@ -169,6 +169,7 @@ local function apply(pi, kind, target)
     return 0, 0
   end
   local pos = target and target.position or player_pos
+  pos = {x = (pos and pos.x) or 0, y = (pos and pos.y) or 0}
   local unit_state = storage.unit_state or {}
 
   if kind == model.ORDERS.STOP then

@@ -36,6 +36,7 @@ describe("command whistle (order precedence, #58)", function()
     eq(table.concat(command.select(nil, {1, 2}, "remove"), ","), "")
     eq(table.concat(command.select({1}, {[2] = true, [3] = true}, "add"), ","), "1,2,3")
     eq(table.concat(command.select({1, 2, 3}, {[2] = true}, "remove"), ","), "1,3")
+    eq(table.concat(command.select({[1] = true, [2] = true, [3] = true}, {2}, "remove"), ","), "1,3")
     eq(table.concat(command.select({1}, {2}, "bogus"), ","), "1,2")
   end)
 

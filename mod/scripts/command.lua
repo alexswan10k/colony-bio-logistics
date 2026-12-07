@@ -211,13 +211,15 @@ local function apply(pi, kind, target)
   storage.unit_state = storage.unit_state or unit_state
 
   local plan = model.plan(candidates, kind, target, game.tick,
-    {colonies = colonies, jobs = jobs, owner = pi})
+    {colonies = colonies, jobs = jobs, owner = pi}) or {}
+  local plan_states = plan.states or {}
+  local plan_commands = plan.commands or {}
   local ordered = 0
   for _, un in ipairs(candidates) do
     local st = unit_state[un]
     local e = entities[un]
-    local cmd = plan.commands[un]
-    local next_state = plan.states[un]
+    local cmd = plan_commands[un]
+    local next_state = plan_states[un]
     if st and e and e.valid and cmd and next_state then
       if cmd.target_un then
         local explicit = target and target.enemy

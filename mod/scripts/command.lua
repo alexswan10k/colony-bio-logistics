@@ -70,7 +70,8 @@ end
 
 local function clear_carry_sprite(un)
   local sprites = storage.carry_sprites
-  local cur = sprites and sprites[un]
+  if type(sprites) ~= "table" then return end
+  local cur = sprites[un]
   if cur == nil then return end
   if type(cur) == "table" then
     local obj = cur.obj or (cur.valid ~= nil and cur) or nil
@@ -139,6 +140,10 @@ local function release_lease(un, halt)
   storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = intents.gear}
   if halt then
     local e = entity_of(un)
+    if not (e and e.valid) and type(un) == "number" then
+      local ok, raw = pcall(game.get_entity_by_unit_number, un)
+      if ok and raw and raw.valid then e = raw end
+    end
     if e and e.valid and e.commandable then
       pcall(function()
         e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 0,

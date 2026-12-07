@@ -393,7 +393,7 @@ local function disconnect(ev)
   s.owner = out.owner or {}
   local released = out.released or {}
   for _, un in ipairs(released) do release_lease(un, true) end
-  if #released > 0 then game.print({"colony-message.command-disconnected"}) end
+  if #released > 0 then pcall(game.print, {"colony-message.command-disconnected"}) end
 end
 events.on(defines.events.on_player_left_game, disconnect)
 events.on(defines.events.on_player_removed, disconnect)

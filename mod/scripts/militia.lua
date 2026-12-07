@@ -141,9 +141,10 @@ function M.issue_gear(colony, st, e, opts)
           got_source = a
         end
       end
-      if got_source and a.entity and a.entity.valid and a.entity.unit_number then
+      local eun = e.unit_number
+      if got_source and a.entity and a.entity.valid and a.entity.unit_number and eun then
         gear.source_armory = a.entity.unit_number
-        armory.mark_equipped(colony, e.unit_number, got_source)
+        armory.mark_equipped(colony, eun, got_source)
       end
     end
   end

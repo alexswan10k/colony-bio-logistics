@@ -157,6 +157,8 @@ function M.issue_gear(colony, st, e, opts)
     local weapon, wq
     if opts.weapon then
       weapon, wq = opts.weapon, opts.quality or "normal"
+      -- Injected gear need not come from hall, but consume a matching hall stack when one exists.
+      remove_from_hall(colony, weapon, 1)
       gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
       gear.weapon_source_armory = false
     else
@@ -171,6 +173,8 @@ function M.issue_gear(colony, st, e, opts)
     local arm, aq
     if opts.armour then
       arm, aq = opts.armour, opts.armour_quality or "normal"
+      -- Injected gear need not come from hall, but consume a matching hall stack when one exists.
+      remove_from_hall(colony, arm, 1)
       set_armour(gear, arm, aq or "normal")
       gear.armour_source_armory = false
     else

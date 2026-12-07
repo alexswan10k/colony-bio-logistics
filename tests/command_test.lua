@@ -384,6 +384,12 @@ describe("command whistle death cleanup (#58)", function()
     eq(table.concat(out.changed, ","), "1")
   end)
 
+  it("forget_unit empties a selection when the dead unit was the only entry", function()
+    local out = command.forget_unit({selection = {[2] = {7}}}, 7)
+    eq(#out.selection[2], 0)
+    eq(table.concat(out.changed, ","), "2")
+  end)
+
   it("is a no-op for nil data and an absent unit number", function()
     eq(next(command.forget_unit(nil, 1).selection), nil)
     eq(next(command.forget_unit(nil, 1).owner), nil)

@@ -257,25 +257,27 @@ local function apply(pi, kind, target)
       local resolved = cmd.kind ~= "attack" or (cmd.target and cmd.target.valid)
       local engine = resolved and engine_command.to_engine(cmd) or nil
       if engine and e.commandable then
-        local intents = model.abort_intents(st)
-        -- Free the hut post BEFORE work.release so its research-lab status recount sees the smaller crew.
-        if intents.free_hut_slot and st.hut and st.hut.workers then st.hut.workers[un] = nil end
-        if intents.clear_carry_sprite then clear_carry_sprite(un) end
-        -- M3 patrol (#57): a manual order always preempts an autonomous patrol. Clear the route/lease claim
-        -- before the state is overwritten so a stale patrol timer cannot resurrect it; gear is pure data and
-        -- is carried into the lease by abort_intents.gear (the same rule that keeps a militia armed).
-        if intents.release_patrol and patrol_mod then patrol_mod.abort(un, st) end
-        work.release(st)           -- carry, site claim, car/trailer, research status; sets state idle
-        work.clear_label(un)
-        -- M3 militia (#55): preserve pure-data gear across the lease (abort_intents carries it) and release
-        -- any in-flight gear claim so the weapon is neither lost nor double-claimed when work resumes.
-        next_state.gear = intents.gear
-        if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
-        storage.unit_state[un] = next_state
-        e.commandable.set_command(engine)
-        pcall(work.set_label, e, label, true)
-        s.leased[un], s.owner[un] = true, pi
-        ordered = ordered + 1
+        local ok_cmd = pcall(function() e.commandable.set_command(engine) end)
+        if ok_cmd then
+          local intents = model.abort_intents(st)
+          -- Free the hut post BEFORE work.release so its research-lab status recount sees the smaller crew.
+          if intents.free_hut_slot and st.hut and st.hut.workers then st.hut.workers[un] = nil end
+          if intents.clear_carry_sprite then clear_carry_sprite(un) end
+          -- M3 patrol (#57): a manual order always preempts an autonomous patrol. Clear the route/lease claim
+          -- before the state is overwritten so a stale patrol timer cannot resurrect it; gear is pure data and
+          -- is carried into the lease by abort_intents.gear (the same rule that keeps a militia armed).
+          if intents.release_patrol and patrol_mod then patrol_mod.abort(un, st) end
+          work.release(st)           -- carry, site claim, car/trailer, research status; sets state idle
+          work.clear_label(un)
+          -- M3 militia (#55): preserve pure-data gear across the lease (abort_intents carries it) and release
+          -- any in-flight gear claim so the weapon is neither lost nor double-claimed when work resumes.
+          next_state.gear = intents.gear
+          if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
+          storage.unit_state[un] = next_state
+          pcall(work.set_label, e, label, true)
+          s.leased[un], s.owner[un] = true, pi
+          ordered = ordered + 1
+        end
       end
     end
   end

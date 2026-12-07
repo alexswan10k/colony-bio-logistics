@@ -230,6 +230,7 @@ describe("command whistle (order precedence, #58)", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)
     eq(command.expired(st, 100), true)
+    eq(command.expired(st, 150), true)
     eq(command.after_completion(st, "success", 99), "release_to_work")
     eq(command.after_completion(st, "in_progress", 99), "keep")
     eq(command.after_completion(st, "in_progress", 100), "release_to_work")

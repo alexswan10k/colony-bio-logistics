@@ -296,16 +296,18 @@ end
 
 events.on(defines.events.on_player_selected_area, function(ev)
   if ev.item ~= M.TOOL then return end
+  local pi = ev.player_index
+  if pi == nil then return end
   local s = state()
   local ids = {}
   for _, e in ipairs(ev.entities or {}) do
     if e and e.valid and model.is_colony_unit(e.name) then ids[#ids + 1] = e.unit_number end
   end
-  local units = model.select(s.selection[ev.player_index], ids, "set")
-  s.selection[ev.player_index] = units
-  draw_markers(ev.player_index, units)
+  local units = model.select(s.selection[pi], ids, "set")
+  s.selection[pi] = units
+  draw_markers(pi, units)
   if #units == 0 then
-    notify(game.get_player(ev.player_index), centre(ev.area), "colony-message.command-none")
+    notify(game.get_player(pi), centre(ev.area), "colony-message.command-none")
   end
 end)
 

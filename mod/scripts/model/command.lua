@@ -123,11 +123,12 @@ end
 function M.command_for(kind, target)
   target = target or {}
   local dest = target.position or target.destination or {x = 0, y = 0}
+  local x, y = dest.x or 0, dest.y or 0
   if kind == M.ORDERS.MOVE then
-    return {kind = "go_to_location", destination = {x = dest.x, y = dest.y},
+    return {kind = "go_to_location", destination = {x = x, y = y},
       radius = target.radius or 1.5, distraction = "none"}
   elseif kind == M.ORDERS.ATTACK_MOVE then
-    return {kind = "attack_area", destination = {x = dest.x, y = dest.y},
+    return {kind = "attack_area", destination = {x = x, y = y},
       radius = target.radius or 8, distraction = "by_enemy"}
   elseif kind == M.ORDERS.ATTACK then
     return {kind = "attack", target_un = target.enemy_un, distraction = "none"}

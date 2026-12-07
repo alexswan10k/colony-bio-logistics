@@ -138,11 +138,13 @@ function M.issue_gear(colony, st, e, opts)
           elseif not gear.armour then
             set_armour(gear, g.item, q)
           end
-          gear.source_armory = a.entity.unit_number
           got_source = a
         end
       end
-      if got_source then armory.mark_equipped(colony, e.unit_number, got_source) end
+      if got_source then
+        gear.source_armory = a.entity.unit_number
+        armory.mark_equipped(colony, e.unit_number, got_source)
+      end
     end
   end
   -- Hall fills whatever the Armory could not supply (and is the only source for spike-injected gear).

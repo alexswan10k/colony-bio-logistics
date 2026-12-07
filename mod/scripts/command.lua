@@ -34,7 +34,13 @@ local function entity_of(un)
 end
 
 local function clear_markers(marks)
-  for _, obj in ipairs(marks or {}) do
+  if marks == nil then return end
+  if type(marks) ~= "table" then
+    local ok, valid = pcall(function() return marks.valid end)
+    if ok and valid then pcall(function() marks.destroy() end) end
+    return
+  end
+  for _, obj in ipairs(marks) do
     if obj and obj.valid then pcall(function() obj.destroy() end) end
   end
 end

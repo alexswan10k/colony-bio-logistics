@@ -76,6 +76,12 @@ describe("militia damage model", function()
     eq(dtype, "physical")
   end)
 
+  it("engage returns zero damage for attacker with no weapon", function()
+    local dmg, dtype = militia.engage({})
+    eq(dmg, 0)
+    eq(dtype, "physical")
+  end)
+
   it("engage applies quality and does not subtract defender mitigation (no double-count with heal-back)", function()
     local d = select(1, militia.engage({weapon = "colony-bow", quality = "rare"}, {armour = "power-armor-mk2"}))
     local outgoing = select(1, militia.outgoing("colony-bow", "rare"))

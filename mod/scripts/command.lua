@@ -90,6 +90,7 @@ end
 -- Hand a leased unit back to the workforce. `halt` is true for expiry/disconnect (a command may still be
 -- running); completion already halted it, but a stop is harmless and keeps the unit from wandering.
 local function release_lease(un, halt)
+  if un == nil then return end
   local s = state()
   s.leased[un], s.owner[un] = nil, nil
   local st = storage.unit_state and storage.unit_state[un]

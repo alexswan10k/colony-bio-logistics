@@ -303,16 +303,19 @@ function M.update(colony)
 end
 
 function M.tick(data)
-  local colony = storage.colonies[data.colony_id]
+  local colony_id = data and data.colony_id
+  if colony_id == nil then return end
+  local colony = storage.colonies and storage.colonies[colony_id]
   if not (colony and colony.hall and colony.hall.valid) then return end
   colony.feedback_at = game.tick
-  scheduler.after(M.TICKS, "feedback.tick", data)
+  scheduler.after(M.TICKS, "feedback.tick", {colony_id = colony_id})
   M.update(colony)
 end
 scheduler.register("feedback.tick", M.tick)
 
 -- Start the chain for a colony, or restart one that was lost. Safe to call as often as you like.
 function M.ensure(colony)
+  if not (colony and colony.id) then return end
   if colony.feedback_at and game.tick - colony.feedback_at <= M.TICKS * 2 then return end
   colony.feedback_at = game.tick
   scheduler.after(1, "feedback.tick", {colony_id = colony.id})

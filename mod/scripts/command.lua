@@ -158,7 +158,9 @@ end)
 
 local function notify(player, pos, key, a, b)
   if not (player and player.valid) then return end
-  pcall(player.create_local_flying_text, {text = {key, a, b}, position = pos})
+  local p = pos
+  if type(p) ~= "table" then p = {x = 0, y = 0} end
+  pcall(player.create_local_flying_text, {text = {key, a, b}, position = p})
 end
 
 -- Issue a planned order. Every decision (who is commandable, what to abort, lease length) came from the model.

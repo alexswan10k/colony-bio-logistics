@@ -83,7 +83,7 @@ local function hut_status(colony, h, stock, haul_rank)
   -- A supply-gated hut is not staffable without its inputs. Most have no tool at all (a Smokehouse or Kitchen),
   -- but a Forester's Hut (#97) is tooled *and* supply-gated: it plants with wood out of its own chest, so
   -- `requires` names what it is actually waiting for and its line reads "no inputs", not "working".
-  local inputs_missing = (workers == 0) and work.hut_inputs_missing(colony, h) or false
+  local inputs_missing = work.hut_inputs_missing(colony, h)
   local sites
   if h.job ~= "preserve" and h.job ~= "fish" and h.job ~= "research" and h.job ~= "heal" and h.job ~= "guard"
       and h.job ~= "militia" then

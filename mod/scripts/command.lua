@@ -181,7 +181,7 @@ local function apply(pi, kind, target)
     return stopped, #units - stopped
   end
 
-  local colonies, jobs, candidates = {}, {}, {}
+  local colonies, jobs, candidates, entities = {}, {}, {}, {}
   for _, un in ipairs(units) do
     local st = unit_state[un]
     if st then
@@ -196,6 +196,7 @@ local function apply(pi, kind, target)
         if model.commandable(st, ctx) then
           candidates[#candidates + 1] = un
           colonies[un], jobs[un] = st.colony_id, st.job
+          entities[un] = e
         end
       end
     end
@@ -210,7 +211,7 @@ local function apply(pi, kind, target)
   local ordered = 0
   for _, un in ipairs(candidates) do
     local st = unit_state[un]
-    local e = entity_of(un)
+    local e = entities[un]
     local cmd = plan.commands[un]
     local next_state = plan.states[un]
     if st and e and e.valid and cmd and next_state then

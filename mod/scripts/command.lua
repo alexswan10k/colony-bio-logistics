@@ -282,7 +282,7 @@ local function apply(pi, kind, target)
     or (kind == model.ORDERS.ATTACK_MOVE and "colony-message.command-attack-move"
       or "colony-message.command-attack")
   notify(player, pos, "colony-message.command-ordered", ordered, {noun})
-  return ordered, #units - #candidates
+  return ordered, #units - ordered
 end
 M.apply = apply   -- exposed for the m3_militia whistle regression case; no functions in storage
 

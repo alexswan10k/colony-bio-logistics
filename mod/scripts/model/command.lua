@@ -193,9 +193,12 @@ end
 -- `markers` and `watchdog` pass through unchanged, and the input is never mutated.
 function M.forget_unit(data, un)
   data = data or {}
+  local selection = type(data.selection) == "table" and data.selection or {}
+  local owner = type(data.owner) == "table" and data.owner or {}
+  local leased = type(data.leased) == "table" and data.leased or {}
   local out = {selection = {}, markers = data.markers or {}, owner = {}, leased = {},
     watchdog = data.watchdog, changed = {}}
-  for pi, sel in pairs(data.selection or {}) do
+  for pi, sel in pairs(selection) do
     local list = to_list(sel)
     local kept = {}
     for _, u in ipairs(list) do
@@ -204,10 +207,10 @@ function M.forget_unit(data, un)
     out.selection[pi] = kept
     if #kept ~= #list then out.changed[#out.changed + 1] = pi end
   end
-  for u, owner in pairs(data.owner or {}) do
-    if u ~= un then out.owner[u] = owner end
+  for u, o in pairs(owner) do
+    if u ~= un then out.owner[u] = o end
   end
-  for u in pairs(data.leased or {}) do
+  for u in pairs(leased) do
     if u ~= un then out.leased[u] = true end
   end
   table.sort(out.changed)

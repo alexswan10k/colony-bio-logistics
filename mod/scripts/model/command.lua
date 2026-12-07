@@ -136,8 +136,9 @@ function M.command_for(kind, target)
   return {kind = "stop", ticks_to_wait = 0, distraction = "none"}
 end
 
--- ctx = {colonies = {[un]=colony_id}, jobs = {[un]=job}, owner = player_index}. STOP releases rather than
--- leases, so it returns no states; the adapter drops any existing lease for those units.
+-- ctx = {colonies = {[un]=colony_id}, jobs = {[un]=job}, owner = player_index}. STOP (and unknown kinds,
+-- which fall back to a stop command) releases rather than leases, so it returns no states; the adapter drops
+-- any existing lease for those units.
 function M.plan(selection, kind, target, tick, ctx)
   ctx, target, tick = ctx or {}, target or {}, tick or 0
   local states, commands = {}, {}
@@ -147,7 +148,9 @@ function M.plan(selection, kind, target, tick, ctx)
     colonies, jobs, owner = ctx.colonies, ctx.jobs, ctx.owner
   end
   for _, un in ipairs(to_list(selection)) do
-    if not stop then
+    local cmd = M.command_for(kind, target)
+    local is_stop = stop or (cmd and cmd.kind == "stop")
+    if not is_stop then
       states[un] = {
         colony_id = colonies and colonies[un] or nil,
         job = jobs and jobs[un] or "idle",
@@ -155,7 +158,7 @@ function M.plan(selection, kind, target, tick, ctx)
         lease_owner = owner,
       }
     end
-    commands[un] = M.command_for(kind, target)
+    commands[un] = cmd
   end
   return {states = states, commands = commands}
 end

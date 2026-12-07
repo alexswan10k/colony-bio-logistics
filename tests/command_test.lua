@@ -229,6 +229,14 @@ describe("command whistle (order precedence, #58)", function()
     eq(cmd.distraction, "none")
   end)
 
+  it("plan treats unknown kind as stop with no commanded lease", function()
+    local r = command.plan({7, 2}, "not-an-order", {position = {x = 9, y = 9}}, 50,
+      {colonies = {[7] = 1}, jobs = {[7] = "guard"}, owner = 3})
+    eq(next(r.states), nil)
+    eq(r.commands[2].kind, "stop")
+    eq(r.commands[7].kind, "stop")
+  end)
+
   it("command_for accepts destination when position is absent", function()
     local cmd = command.command_for(command.ORDERS.MOVE, {destination = {x = 3, y = -4}})
     eq(cmd.kind, "go_to_location")

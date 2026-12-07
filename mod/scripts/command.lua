@@ -108,14 +108,7 @@ local function arm_watchdog()
   scheduler.after(model.WATCHDOG_TICKS, "command.watchdog", {})
 end
 
--- Hand a leased unit back to the workforce. `halt` is true for expiry/disconnect (a command may still be
--- running); completion already halted it, but a stop is harmless and keeps the unit from wandering.
-local function release_lease(un, halt)
-  if un == nil then return end
-  local s = state()
-  s.leased[un], s.owner[un] = nil, nil
-  local st = storage.unit_state and storage.unit_state[un]
-  if not model.is_commanded(st) then return end
+local function abort_active(un, st)
   local intents = model.abort_intents(st)
   -- A commanded colonist can still ACQUIRE goods while leased: work.lua's kill-credit handler
   -- (on_entity_died) keys only on `job == "hunt"`, never on state, so a hunter that shoots under an
@@ -131,6 +124,18 @@ local function release_lease(un, halt)
   -- M3 militia (#55): gear is pure data on unit_state, not an entity inventory. Carry it through the lease
   -- so a returned militia is still armed (abort_intents handed it to the lease; return it to the idle state).
   if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
+  return intents
+end
+
+-- Hand a leased unit back to the workforce. `halt` is true for expiry/disconnect (a command may still be
+-- running); completion already halted it, but a stop is harmless and keeps the unit from wandering.
+local function release_lease(un, halt)
+  if un == nil then return end
+  local s = state()
+  s.leased[un], s.owner[un] = nil, nil
+  local st = storage.unit_state and storage.unit_state[un]
+  if not model.is_commanded(st) then return end
+  local intents = abort_active(un, st)
   storage.unit_state = storage.unit_state or {}
   storage.unit_state[un] = {colony_id = st.colony_id, job = st.job or "idle", state = "idle", gear = intents.gear}
   if halt then
@@ -270,20 +275,8 @@ local function apply(pi, kind, target)
       if engine and e.commandable then
         local ok_cmd = pcall(function() e.commandable.set_command(engine) end)
         if ok_cmd then
-          local intents = model.abort_intents(st)
-          -- Free the hut post BEFORE work.release so its research-lab status recount sees the smaller crew.
-          if intents.free_hut_slot and st.hut and st.hut.workers then st.hut.workers[un] = nil end
-          if intents.clear_carry_sprite then clear_carry_sprite(un) end
-          -- M3 patrol (#57): a manual order always preempts an autonomous patrol. Clear the route/lease claim
-          -- before the state is overwritten so a stale patrol timer cannot resurrect it; gear is pure data and
-          -- is carried into the lease by abort_intents.gear (the same rule that keeps a militia armed).
-          if intents.release_patrol and patrol_mod then patrol_mod.abort(un, st) end
-          work.release(st)           -- carry, site claim, car/trailer, research status; sets state idle
-          work.clear_label(un)
-          -- M3 militia (#55): preserve pure-data gear across the lease (abort_intents carries it) and release
-          -- any in-flight gear claim so the weapon is neither lost nor double-claimed when work resumes.
+          local intents = abort_active(un, st)
           next_state.gear = intents.gear
-          if intents.release_gear_claim and militia_mod then militia_mod.release_claim(un, st) end
           storage.unit_state[un] = next_state
           pcall(work.set_label, e, label, true)
           s.leased[un], s.owner[un] = true, pi

@@ -347,6 +347,15 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.states[1].until_tick, command.LEASE_TICKS)
   end)
 
+  it("plan accepts map-form selection", function()
+    local r = command.plan({[5] = true, [2] = true}, command.ORDERS.MOVE, {position = {x = 1, y = 1}}, 10)
+    eq(r.states[2].until_tick, 10 + command.LEASE_TICKS)
+    eq(r.states[5].until_tick, 10 + command.LEASE_TICKS)
+    eq(r.commands[2].destination.x, 1)
+    eq(r.commands[5].destination.x, 1)
+    eq(r.states[3], nil)
+  end)
+
   it("expiry and completion release exactly when they should", function()
     local st = {state = "commanded", until_tick = 100}
     eq(command.expired(st, 99), false)

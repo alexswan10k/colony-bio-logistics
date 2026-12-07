@@ -151,20 +151,26 @@ function M.issue_gear(colony, st, e, opts)
   local counts, quals = hall_stock(colony)
   if not gear.weapon then
     local weapon, wq
-    if opts.weapon then weapon, wq = opts.weapon, opts.quality or "normal"
-    else weapon, wq = militia_model.best_gear(counts, quals) end
-    if weapon then
-      remove_from_hall(colony, weapon, 1)
+    if opts.weapon then
+      weapon, wq = opts.weapon, opts.quality or "normal"
       gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
+    else
+      weapon, wq = militia_model.best_gear(counts, quals)
+      if weapon and (remove_from_hall(colony, weapon, 1) or 0) > 0 then
+        gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
+      end
     end
   end
   if not gear.armour then
     local arm, aq
-    if opts.armour then arm, aq = opts.armour, opts.armour_quality or "normal"
-    else arm, aq = armour.best(counts, quals) end
-    if arm then
-      remove_from_hall(colony, arm, 1)
+    if opts.armour then
+      arm, aq = opts.armour, opts.armour_quality or "normal"
       set_armour(gear, arm, aq or "normal")
+    else
+      arm, aq = armour.best(counts, quals)
+      if arm and (remove_from_hall(colony, arm, 1) or 0) > 0 then
+        set_armour(gear, arm, aq or "normal")
+      end
     end
   end
   return gear

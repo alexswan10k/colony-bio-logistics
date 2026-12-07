@@ -220,6 +220,15 @@ describe("command whistle (order precedence, #58)", function()
     eq(r.commands[3].kind, "stop")
   end)
 
+  it("STOP ignores lease context and still emits commands", function()
+    local r = command.plan({5}, command.ORDERS.STOP, nil, 99,
+      {colonies = {[5] = 2}, jobs = {[5] = "guard"}, owner = 7})
+    eq(r.states[5], nil)
+    eq(r.commands[5].kind, "stop")
+    eq(r.commands[5].ticks_to_wait, 0)
+    eq(r.commands[5].distraction, "none")
+  end)
+
   it("plan stop with empty selection returns empty result", function()
     local r = command.plan({}, command.ORDERS.STOP, nil, 0)
     eq(next(r.states), nil)

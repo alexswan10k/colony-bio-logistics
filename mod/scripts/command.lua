@@ -340,6 +340,7 @@ RESULT[tostring(defines.behavior_result.in_progress)] = "in_progress"
 RESULT[tostring(defines.behavior_result.deleted)] = "deleted"
 
 events.on(defines.events.on_ai_command_completed, function(ev)
+  if ev.unit_number == nil then return end
   local st = storage.unit_state and storage.unit_state[ev.unit_number]
   if not model.is_commanded(st) then return end
   local result = RESULT[tostring(ev.result)] or "fail"

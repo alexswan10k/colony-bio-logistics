@@ -297,8 +297,10 @@ end)
 -- Selection gestures. The same event family the logistics marker uses; all four raise ev.entities/ev.area.
 local function centre(area)
   local a, b = area and area.left_top, area and area.right_bottom
-  if not (a and b) then return {x = 0, y = 0} end
-  return {x = (a.x + b.x) / 2, y = (a.y + b.y) / 2}
+  if type(a) ~= "table" or type(b) ~= "table" then return {x = 0, y = 0} end
+  local ax, ay = tonumber(a.x) or 0, tonumber(a.y) or 0
+  local bx, by = tonumber(b.x) or 0, tonumber(b.y) or 0
+  return {x = (ax + bx) / 2, y = (ay + by) / 2}
 end
 
 events.on(defines.events.on_player_selected_area, function(ev)

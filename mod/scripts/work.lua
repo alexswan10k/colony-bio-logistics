@@ -3250,9 +3250,16 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     return
   end
   if st.state == "to_tower" then
+    local e2 = unit_entity(colony, ev.unit_number)
+    local surf = (e2 and e2.valid and e2.surface)
+      or (st.hut and st.hut.entity and st.hut.entity.valid and st.hut.entity.surface)
+    if surf and M.is_sleep_time(surf) then
+      st.state = "idle"
+      M.assign(colony, ev.unit_number)
+      return
+    end
     -- Posted: hold at the door with a stop order; the scan decides who to engage.
     st.state = "guarding"
-    local e2 = unit_entity(colony, ev.unit_number)
     if e2 and e2.valid then
       e2.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
       set_label(e2, M.LABELS.guard, true)

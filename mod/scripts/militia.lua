@@ -254,9 +254,11 @@ end
 -- Convert an existing colonist (the real player path: GUI lock -> work.assign -> militia.assign). The swap
 -- migrates storage, then M.init arms and starts the new unit; it is NOT left inert (review finding 1).
 function M.convert(colony, un, e, st)
-  work.release(st)   -- return any carry, undo claims; idempotent for an idle colonist
   local nun, new = swap_entity(colony, un, e, st, "colony-militia")
   if not nun then return nil end
+  if st.hut and st.hut.workers then st.hut.workers[un] = nil end
+  work.release(st)   -- return any carry, undo claims; idempotent for an idle colonist
+  st.hut = nil
   M.init(colony, nun, new, st)
   return nun
 end

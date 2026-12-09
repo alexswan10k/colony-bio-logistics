@@ -2508,14 +2508,16 @@ function M.assign(colony, un)
   -- Colonists actively delivering or constructing must NOT have their state wiped by an asynchronous assignment!
   -- M3 militia hold/idle states are deliberately NOT in this list: a stale assign must still reach the night
   -- block below (a militia goes to bed like a guard), and a daytime one reaches the militia delegation, whose
-  -- adapter returns early when the unit is already on duty. An active militia-fight is protected while still
-  -- locked to militia, like guarding-fight, so stale assigns do not interrupt combat.
+  -- adapter returns early when the unit is already on duty. Active fights are protected during the day while
+  -- still locked to the same job, but night assignments must be able to send fighters to bed.
+  local sleep_time = M.is_sleep_time(e.surface)
   if st and (st.state == "to_construct" or st.state == "building" or st.state == "repairing"
       or st.state == "to_pickup" or st.state == "to_house" or st.state == "to_hut" or st.state == "to_machine"
       or st.state == "to_crate" or st.state == "to_pool" or st.state == "to_tavern"
       or st.state == "to_bin" or st.state == "to_hall" or st.state == "to_site" or st.state == "working"
-      or st.state == "hunting" or st.state == "guarding-fight"
-      or (st.job == "militia" and st.state == "militia-fight" and lock == "militia")) then
+      or st.state == "hunting"
+      or (st.state == "guarding-fight" and not sleep_time)
+      or (st.job == "militia" and st.state == "militia-fight" and lock == "militia" and not sleep_time)) then
     return
   end
   if st and st.carry then M.release(st) end

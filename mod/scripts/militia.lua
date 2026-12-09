@@ -225,6 +225,7 @@ local function swap_entity(colony, un, e, st, new_name)
   end
   -- colony.away is a commuter COUNT (not a per-unit map), so there is nothing to migrate here.
   if command_mod then command_mod.renumber(un, nun) end
+  armory.renumber(colony, un, nun)
   script.register_on_object_destroyed(new)
   e.destroy()
   return nun, new

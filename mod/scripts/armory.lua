@@ -139,6 +139,23 @@ function M.clear_equipped(colony, un)
   end
 end
 
+--- Militia conversion swaps the live entity to a new unit number. Move Armory equipment claims so the
+--- aura/post count stays correct and the post is not double-issued.
+---@param colony table
+---@param old integer|nil
+---@param new integer|nil
+function M.renumber(colony, old, new)
+  if not (colony and old and new and old ~= new) then return end
+  local armories = colony.armories
+  if type(armories) ~= "table" then return end
+  for _, a in pairs(armories) do
+    if a and a.equipped and a.equipped[old] then
+      a.equipped[old] = nil
+      a.equipped[new] = true
+    end
+  end
+end
+
 --- Equipped militia currently answered by this Armory. Stale claims are pruned lazily (no per-tick sweep):
 --- a claim lives only while an on-duty militia still holds weapon/armour sourced from this Armory.
 ---@param colony table
@@ -158,10 +175,11 @@ function M.equipped_count(colony, a)
     local armory_un = a.entity and a.entity.unit_number
     local weapon_from_armory = gear and gear.weapon and weapon_source == armory_un
     local armour_from_armory = gear and gear.armour and armour_source == armory_un
-    if st and st.job == "militia" and (weapon_from_armory or armour_from_armory) and e and e.valid
-        and (st.state == "militia-hold" or st.state == "militia-fight") then
+    local live_from_armory = st and st.job == "militia" and e and e.valid
+      and (weapon_from_armory or armour_from_armory)
+    if live_from_armory and (st.state == "militia-hold" or st.state == "militia-fight") then
       n = n + 1
-    else
+    elseif not live_from_armory then
       a.equipped[un] = nil
     end
   end

@@ -403,6 +403,7 @@ local function strike(d)
   if not colony then return end
   local e = militia_entity(colony, d.un)
   if not e then return end
+  if work.is_sleep_time(e.surface) then work.assign(colony, d.un); return end
   local target = st.site
   if not (target and target.valid and target.health > 0) then
     end_engagement(colony, d.un, st)

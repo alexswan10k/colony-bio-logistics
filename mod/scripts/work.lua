@@ -3272,6 +3272,13 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     -- One engagement just finished (kill or done trying): weapon wear or ammo pays once per engagement.
     use_weapon(st.hut)
     st.site, st.engaged, st.attempts = nil, nil, nil
+    local surf = (e2 and e2.valid and e2.surface)
+      or (st.hut and st.hut.entity and st.hut.entity.valid and st.hut.entity.surface)
+    if surf and M.is_sleep_time(surf) then
+      st.state = "idle"
+      M.assign(colony, ev.unit_number)
+      return
+    end
     local dp = e2 and e2.valid and st.hut and st.hut.entity and st.hut.entity.valid
       and (door_point(e2.surface, st.hut.entity) or st.hut.entity.position)
     if e2 and e2.valid and dp and dist2(e2.position, dp) > 3 * 3 then

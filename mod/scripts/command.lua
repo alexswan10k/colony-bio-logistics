@@ -207,6 +207,15 @@ local function notify(player, pos, key, a, b)
   pcall(player.create_local_flying_text, {text = {key, a, b}, position = p})
 end
 
+local function cmd_ctx(un, st)
+  return {
+    is_child = storage.age and storage.age[un] and storage.age[un].stage == "child",
+    is_truck = storage.trucks and storage.trucks[un] ~= nil,
+    is_commuter = storage.commuters and storage.commuters[un] ~= nil,
+    driving = st and st.state == "driving",
+  }
+end
+
 -- Issue a planned order. Every decision (who is commandable, what to abort, lease length) came from the model.
 local function apply(pi, kind, target)
   if pi == nil then return 0, 0 end
@@ -249,13 +258,7 @@ local function apply(pi, kind, target)
     if st then
       local e = entity_of(un)
       if e and model.is_colony_unit(e.name) then
-        local ctx = {
-          is_child = storage.age and storage.age[un] and storage.age[un].stage == "child",
-          is_truck = storage.trucks and storage.trucks[un] ~= nil,
-          is_commuter = storage.commuters and storage.commuters[un] ~= nil,
-          driving = st.state == "driving",
-        }
-        if model.commandable(st, ctx) then
+        if model.commandable(st, cmd_ctx(un, st)) then
           candidates[#candidates + 1] = un
           colonies[un], jobs[un] = st.colony_id, st.job
           entities[un] = e

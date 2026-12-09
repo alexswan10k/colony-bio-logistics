@@ -4,7 +4,7 @@ local command = require("scripts.model.command")
 describe("command whistle (order precedence, #58)", function()
   it("refuses sleep, shelter, travel, commute, driving and children", function()
     for _, state in ipairs({"child", "to_bed", "sleeping", "to_shelter", "sheltered", "exposed",
-        "to_platform", "waiting_train", "driving", "to_park"}) do
+        "to_platform", "waiting_train", "driving", "to_park", "visiting"}) do
       eq(command.commandable({state = state}), false, "should be protected: " .. state)
     end
     eq(command.commandable({state = "idle"}, {is_child = true}), false)

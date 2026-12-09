@@ -25,6 +25,7 @@ M.PROTECTED = {
   to_shelter = true, sheltered = true, exposed = true,
   to_platform = true, waiting_train = true,
   driving = true, to_park = true,
+  visiting = true,
 }
 -- States that are a colonist doing ordinary colony work. A colonist in any other non-nil state is refused
 -- (fail closed), so a future subsystem's new trip state cannot be silently corrupted by an order.

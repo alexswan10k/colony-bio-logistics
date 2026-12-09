@@ -223,6 +223,19 @@ local function swap_entity(colony, un, e, st, new_name)
     local t = storage[key]
     if t and t[un] then t[nun] = t[un]; t[un] = nil end
   end
+  local gs = storage.gear_speed
+  local gsr = gs and gs[un]
+  if gsr then
+    gs[un] = nil
+    local applied = (type(gsr.applied) == "number" and gsr.applied > 0) and gsr.applied or 1
+    -- The new entity is a different prototype; keep the exo multiplier but use the new prototype's
+    -- default speed as base so conversion/demobilisation does not bake the old prototype speed in.
+    local live = (new.valid and new.speed) or nil
+    local base = (type(live) == "number" and live > 0) and live or gsr.base
+    if type(base) ~= "number" or base <= 0 then base = 1 end
+    gs[nun] = {base = base, applied = applied}
+    if new.valid then pcall(function() new.speed = base * applied end) end
+  end
   -- colony.away is a commuter COUNT (not a per-unit map), so there is nothing to migrate here.
   if command_mod then command_mod.renumber(un, nun) end
   armory.renumber(colony, un, nun)

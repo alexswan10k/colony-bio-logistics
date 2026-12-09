@@ -3262,7 +3262,10 @@ events.on(defines.events.on_ai_command_completed, function(ev)
   end
   if st.job == "guard" and st.state == "guarding-fight" then
     local e2 = unit_entity(colony, ev.unit_number)
-    if ev.result ~= defines.behavior_result.success and st.site and st.site.valid
+    local surf = (e2 and e2.valid and e2.surface)
+      or (st.hut and st.hut.entity and st.hut.entity.valid and st.hut.entity.surface)
+    local night = surf and M.is_sleep_time(surf)
+    if not night and ev.result ~= defines.behavior_result.success and st.site and st.site.valid
         and st.hut and st.hut.entity and st.hut.entity.valid
         and dist2(st.site.position, st.hut.entity.position) <= (garrison.RANGE + 4) ^ 2
         and (st.attempts or 1) < garrison.MAX_ATTEMPTS then
@@ -3272,9 +3275,7 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     -- One engagement just finished (kill or done trying): weapon wear or ammo pays once per engagement.
     use_weapon(st.hut)
     st.site, st.engaged, st.attempts = nil, nil, nil
-    local surf = (e2 and e2.valid and e2.surface)
-      or (st.hut and st.hut.entity and st.hut.entity.valid and st.hut.entity.surface)
-    if surf and M.is_sleep_time(surf) then
+    if night then
       st.state = "idle"
       M.assign(colony, ev.unit_number)
       return

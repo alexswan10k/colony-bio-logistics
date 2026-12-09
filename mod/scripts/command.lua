@@ -387,7 +387,7 @@ events.on(defines.events.on_player_selected_area, function(ev)
     local un = e and e.valid and e.unit_number
     if un and model.is_colony_unit(e.name) then
       local st = (storage.unit_state or {})[un]
-      if model.commandable(st, cmd_ctx(un, st)) then ids[#ids + 1] = un end
+      if st and entity_of(un) and model.commandable(st, cmd_ctx(un, st)) then ids[#ids + 1] = un end
     end
   end
   local units = model.select(s.selection[pi], ids, "set")

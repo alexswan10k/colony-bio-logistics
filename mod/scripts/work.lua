@@ -2504,19 +2504,21 @@ function M.assign(colony, un)
   if M.take_cover and colony.alarms and #colony.alarms > 0 and M.take_cover(colony, un, e) then return end
   if st and st.state == "sheltered" then e.destructible = true end   -- its alarm is gone: out and back to work
 
+  local lock = colony.locks and colony.locks[un]
   -- Colonists actively delivering or constructing must NOT have their state wiped by an asynchronous assignment!
-  -- M3 militia states are deliberately NOT in this list: a stale assign must still reach the night block below
-  -- (a militia goes to bed like a guard), and a daytime one reaches the militia delegation, whose adapter
-  -- returns early when the unit is already on duty. No state is wiped by a redundant assign.
+  -- M3 militia hold/idle states are deliberately NOT in this list: a stale assign must still reach the night
+  -- block below (a militia goes to bed like a guard), and a daytime one reaches the militia delegation, whose
+  -- adapter returns early when the unit is already on duty. An active militia-fight is protected while still
+  -- locked to militia, like guarding-fight, so stale assigns do not interrupt combat.
   if st and (st.state == "to_construct" or st.state == "building" or st.state == "repairing"
       or st.state == "to_pickup" or st.state == "to_house" or st.state == "to_hut" or st.state == "to_machine"
       or st.state == "to_crate" or st.state == "to_pool" or st.state == "to_tavern"
       or st.state == "to_bin" or st.state == "to_hall" or st.state == "to_site" or st.state == "working"
-      or st.state == "hunting" or st.state == "guarding-fight") then
+      or st.state == "hunting" or st.state == "guarding-fight"
+      or (st.job == "militia" and st.state == "militia-fight" and lock == "militia")) then
     return
   end
   if st and st.carry then M.release(st) end
-  local lock = colony.locks and colony.locks[un]
 
   -- M3 militia (#55): unlocking a militia (or switching its lock to another job) must hand it back to the
   -- civilian workforce, with its pure-data gear returned to the hall. Do this BEFORE the night block so the

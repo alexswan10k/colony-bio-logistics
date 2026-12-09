@@ -765,6 +765,34 @@ describe("command whistle death cleanup (#58)", function()
     eq(out.owner[3], 1)
     eq(next(out.changed), nil)
   end)
+
+  it("renumbers a selected and leased unit across players without losing ownership", function()
+    local data = {selection = {[1] = {4, 7}, [2] = {[7] = true, [9] = true}},
+      owner = {[7] = 2}, leased = {[7] = true, [9] = true}, watchdog = true, markers = {[1] = {"m"}}}
+    local out = command.renumber(data, 7, 77)
+    eq(table.concat(out.selection[1], ","), "4,77")
+    eq(table.concat(out.selection[2], ","), "9,77")
+    eq(table.concat(out.changed, ","), "1,2")
+    eq(out.owner[7], nil)
+    eq(out.owner[77], 2)
+    eq(out.leased[7], nil)
+    eq(out.leased[77], true)
+    eq(out.leased[9], true)
+    eq(out.watchdog, true)
+    eq(out.markers[1][1], "m")
+    eq(data.selection[1][2], 7, "input untouched")
+  end)
+
+  it("renumber is a no-op when the unit is absent or ids are invalid", function()
+    local data = {selection = {[1] = {3}}, owner = {[3] = 1}, leased = {[3] = true}}
+    local out = command.renumber(data, 9, 99)
+    eq(table.concat(out.selection[1], ","), "3")
+    eq(out.owner[3], 1)
+    eq(out.leased[3], true)
+    eq(next(out.changed), nil)
+    local same = command.renumber(data, 3, 3)
+    eq(same.owner[3], 1)
+  end)
 end)
 
 -- Regression for the review's MAJOR finding: work.lua's hunt kill-credit (on_entity_died) writes meat into

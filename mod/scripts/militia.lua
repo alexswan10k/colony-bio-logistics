@@ -12,6 +12,9 @@ local armour = require("scripts.model.armour")
 local garrison = require("scripts.model.garrison")
 local M = {}
 
+local command_mod   -- injected by scripts.colony via M.bind_command (cycle-safe)
+function M.bind_command(c) command_mod = c end
+
 -- M.bind stays part of the bind protocol; this adapter needs no colony reference.
 function M.bind() end
 
@@ -221,6 +224,7 @@ local function swap_entity(colony, un, e, st, new_name)
     if t and t[un] then t[nun] = t[un]; t[un] = nil end
   end
   -- colony.away is a commuter COUNT (not a per-unit map), so there is nothing to migrate here.
+  if command_mod then command_mod.renumber(un, nun) end
   script.register_on_object_destroyed(new)
   e.destroy()
   return nun, new

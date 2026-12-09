@@ -104,6 +104,17 @@ local function died(un)
 end
 M.died = died   -- exposed for the death-cleanup regression test; no functions in storage
 
+-- Militia conversion swaps the live entity to a new unit number. Migrate whistle selection/lease state so the
+-- selected unit is not lost and a commanded lease is not stranded on a dead number.
+local function renumber(old, new)
+  if not old or not new or old == new then return end
+  local s = state()
+  local out = model.renumber(s, old, new)
+  s.selection, s.owner, s.leased = out.selection, out.owner, out.leased
+  for _, pi in ipairs(out.changed) do draw_markers(pi, out.selection[pi]) end
+end
+M.renumber = renumber
+
 local function arm_watchdog()
   local s = state()
   if not next(s.leased) or s.watchdog then return end

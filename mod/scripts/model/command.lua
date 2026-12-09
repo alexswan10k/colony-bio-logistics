@@ -218,6 +218,45 @@ function M.forget_unit(data, un)
   return out
 end
 
+-- Plain-data migration when a commanded/selected unit is swapped to a new entity (militia conversion or
+-- demobilisation). Unit numbers change on swap; selections, leases and ownership must follow or the player
+-- loses the selection and the watchdog releases the live lease as "stale".
+function M.renumber(data, old, new)
+  data = data or {}
+  local selection = type(data.selection) == "table" and data.selection or {}
+  local owner = type(data.owner) == "table" and data.owner or {}
+  local leased = type(data.leased) == "table" and data.leased or {}
+  local markers = type(data.markers) == "table" and data.markers or {}
+  local out = {selection = {}, markers = markers, owner = {}, leased = {},
+    watchdog = data.watchdog, changed = {}}
+  if not old or not new or old == new then
+    out.selection, out.owner, out.leased = selection, owner, leased
+    return out
+  end
+  for pi, sel in pairs(selection) do
+    local list = to_list(sel)
+    local kept, seen, changed = {}, {}, false
+    for _, u in ipairs(list) do
+      local v = (u == old) and new or u
+      if v == new and u == old then changed = true end
+      if not seen[v] then seen[v] = true; kept[#kept + 1] = v end
+    end
+    table.sort(kept)
+    out.selection[pi] = kept
+    if changed then out.changed[#out.changed + 1] = pi end
+  end
+  for u, o in pairs(owner) do
+    local v = (u == old) and new or u
+    if out.owner[v] == nil then out.owner[v] = o end
+  end
+  for u in pairs(leased) do
+    local v = (u == old) and new or u
+    out.leased[v] = true
+  end
+  table.sort(out.changed)
+  return out
+end
+
 -- Plain-data cleanup for a disconnecting player. `markers_removed` are render objects the adapter destroys;
 -- `released` are unit numbers whose leases that player owned and must now be handed back to work.
 function M.drop_player(data, pi)

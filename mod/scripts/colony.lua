@@ -3033,7 +3033,7 @@ tourism.bind(M, transit); transit.bind_tourism(tourism)
 ledger_signal.bind(M)
 -- M3 militia (#55): bind the combat adapter and hand it to work/command so they can delegate militia units
 -- and preserve gear across whistle leases without a runtime require cycle.
-militia.bind(M); work.bind_militia(militia); command.bind_militia(militia)
+militia.bind(M); work.bind_militia(militia); command.bind_militia(militia); militia.bind_command(command)
 -- M3 Stage 3: the patrol adapter and the whistle's preemption hook (a manual order ends a patrol cleanly).
 patrol.bind(M); command.bind_patrol(patrol); patrol.bind_militia(militia)
 -- M3 Stage 2: the Armory depot/aura adapter and the single multiplexed damage handler (#56 + #61).

@@ -172,6 +172,10 @@ local function sync_alerts(colony, problems)
       if setting and setting.value then players[#players + 1] = p end
     end
   end
+  if #players == 0 then
+    colony.alerted = old
+    return
+  end
   local now = {}
   for un, pr in pairs(problems) do
     if pr.entity and pr.entity.valid then

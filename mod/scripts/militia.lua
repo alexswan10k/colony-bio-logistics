@@ -264,9 +264,10 @@ end
 -- Hand a militia back to the workforce: return its gear, swap it to a civilian, and re-assign it so the
 -- player's new lock takes effect. Called by work.assign when the unit is no longer locked to militia.
 function M.demobilize(colony, un, e, st)
-  M.return_gear(colony, st, un)
   local nun = swap_entity(colony, un, e, st, "colony-colonist")
   if not nun then return nil end
+  -- Return gear after a successful swap so a failed demobilize does not strip gear from a still-active militia.
+  M.return_gear(colony, st, nun)
   storage.unit_state[nun] = {colony_id = colony.id, state = "idle"}
   work.clear_label(nun)
   work.assign(colony, nun)

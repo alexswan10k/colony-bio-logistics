@@ -2496,6 +2496,8 @@ function M.assign(colony, un)
   if st and (st.state == "to_platform" or st.state == "waiting_train") and st.platform and st.platform.entity.valid then
     return
   end
+  -- Visiting tourist (#51): tourism owns the stay and the return trip.
+  if st and st.state == "visiting" then return end
   -- Sheltering from enemies: the alarm decides when it is over (scripts/shelter.lua).
   if st and (st.state == "to_shelter" or st.state == "sheltered") and st.fled_from
       and alarm.covers(colony.alarms, st.fled_from) then return end

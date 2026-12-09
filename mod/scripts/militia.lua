@@ -350,8 +350,14 @@ end
 local function end_engagement(colony, un, st)
   spend_one(colony, st)
   st.site, st.attempts = nil, nil
-  st.state = "militia-hold"
   local e = militia_entity(colony, un)
+  local surf = e and e.valid and e.surface
+  if surf and work.is_sleep_time(surf) then
+    st.state = "idle"
+    work.assign(colony, un)
+    return
+  end
+  st.state = "militia-hold"
   if e and e.valid then
     e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295,
       distraction = defines.distraction.none}

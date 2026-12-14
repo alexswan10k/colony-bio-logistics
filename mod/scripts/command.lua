@@ -190,9 +190,13 @@ scheduler.register("command.watchdog", function()
         release_lease(un, true)
       else
         local e = entity_of(un)
-        local night = e and e.valid and work.is_sleep_time(e.surface)
-        if night then
-          release_lease(un, true)   -- orders yield to sleep; nightfall takes the unit back
+        if not (e and e.valid) then
+          release_lease(un, true)   -- ghost lease: entity no longer in the colony registry
+        else
+          local night = work.is_sleep_time(e.surface)
+          if night then
+            release_lease(un, true)   -- orders yield to sleep; nightfall takes the unit back
+          end
         end
       end
     end

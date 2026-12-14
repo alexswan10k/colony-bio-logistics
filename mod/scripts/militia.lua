@@ -333,8 +333,9 @@ local function spend_one(colony, st)
   end
 end
 
--- Patrol engagement (M3 Stage 3): the patrol adapter owns the route/lease, but the damage AND the wear are
--- exactly Stage 1's model/militia rules - one scripted strike inside the hitscan range, no new combat rule.
+-- Patrol engagement (M3 Stage 3): the patrol adapter owns the route/lease, but the damage uses exactly
+-- Stage 1's model/militia rules - one scripted strike inside the hitscan range, no new combat rule.
+-- Wear/ammo is spent once per engagement by the patrol adapter on disengage, not per strike.
 function M.patrol_strike(colony, un, st, target)
   if not (colony and st and target and target.valid and target.health > 0) then return false end
   local e = militia_entity(colony, un)
@@ -343,8 +344,13 @@ function M.patrol_strike(colony, un, st, target)
   if dx * dx + dy * dy > M.ATTACK_RANGE * M.ATTACK_RANGE then return false end
   local damage, dtype = militia_model.engage(st.gear)
   target.damage(damage, e.force, dtype, e, e)   -- cause = militia: mortality attribution stays honest
-  spend_one(colony, st)
   return true
+end
+
+-- One completed engagement's wear/ammo spend. Exported so the patrol adapter can spend on disengage/end,
+-- matching regular militia (end_engagement) and guards (one spend per engagement, not per strike).
+function M.spend_engagement(colony, st)
+  spend_one(colony, st)
 end
 
 local function end_engagement(colony, un, st)

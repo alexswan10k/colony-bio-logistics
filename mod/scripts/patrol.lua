@@ -140,6 +140,7 @@ function M.end_patrol(colony, un, reason)
   local st = storage.unit_state and storage.unit_state[un]
   colony.patrols[un] = nil
   if not st then return end
+  if st.state == "patrol-engage" and militia_mod then militia_mod.spend_engagement(colony, st) end
   st.target_un, st.until_tick, st.patrol_seq, st.attempts = nil, nil, nil, nil
   local e = entity_of(colony, un)
   work.release(st)            -- carry, site claim, car/trailer; sets state = "idle"; keeps st.gear
@@ -256,13 +257,15 @@ scheduler.register("patrol.engage", function(d)
   local hp = target and target.valid and target.health or nil
   local cooldown = (rec.engage_at or game.tick) + patrol_model.ENGAGE_COOLDOWN - game.tick
   if patrol_model.should_disengage(hp, cooldown) then
+    if militia_mod then militia_mod.spend_engagement(colony, st) end
     if hp and hp > 0 then
       -- Timed out on a live target (a turret-pinned biter / a nest that cannot be reached): skip it a while.
       rec.blacklist[rec.target_un] = game.tick + patrol_model.BLACKLIST_TICKS
     end
     return resume_travel(colony, d.un, st, rec, e)
   end
-  -- One scripted strike per engagement tick, using Stage 1's damage + wear rules (no new combat model).
+  -- One scripted strike per engagement tick, using Stage 1's damage rules (no new combat model).
+  -- Wear/ammo is spent once when this engagement ends, not per strike.
   -- The engine's attack_area keeps walking the unit toward the target while this timer ticks.
   if militia_mod then militia_mod.patrol_strike(colony, d.un, st, target) end
   scheduler.after(patrol_model.ENGAGE_TICKS, "patrol.engage",

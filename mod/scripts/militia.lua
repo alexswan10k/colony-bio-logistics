@@ -402,7 +402,7 @@ local function scan(d)
   if pick then
     st.site, st.attempts = pick.entity, 1
     st.state = "militia-fight"
-    work.command_attack(e, pick.entity)
+    pcall(work.command_attack, e, pick.entity)
     scheduler.after(M.STRIKE_TICKS, "militia.strike", {un = d.un})
     return
   end

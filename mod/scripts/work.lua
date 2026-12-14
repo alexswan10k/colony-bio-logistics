@@ -2569,6 +2569,8 @@ function M.assign(colony, un)
       clear_carry_sprite(un)
       return
     end
+    if not e.destructible then e.destructible = true end
+    clear_carry_sprite(un)
   else
     if not e.destructible then e.destructible = true end
     local house = colony_mod.house_of_colonist(colony, un)

@@ -2493,7 +2493,9 @@ function M.assign(colony, un)
   -- Waiting inside a Motor Pool while its truck works: the truck decides when the shift ends.
   if st and st.state == "driving" and storage.trucks and storage.trucks[st.truck] then return end
   -- Bound for (or waiting at) a Passenger Platform: the next train decides (scripts/transit.lua).
-  if st and (st.state == "to_platform" or st.state == "waiting_train") and st.platform and st.platform.entity.valid then
+  -- A returning tourist keeps its markers until tourism cleans it up, even if the platform is gone.
+  if st and (st.state == "to_platform" or st.state == "waiting_train")
+      and (st.tourist_return or (st.platform and st.platform.entity.valid)) then
     return
   end
   -- Visiting tourist (#51): tourism owns the stay and the return trip.

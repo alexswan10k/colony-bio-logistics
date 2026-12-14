@@ -364,9 +364,11 @@ local function end_engagement(colony, un, st)
     return
   end
   st.state = "militia-hold"
-  if e and e.valid then
-    e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295,
-      distraction = defines.distraction.none}
+  if e and e.valid and e.commandable then
+    pcall(function()
+      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295,
+        distraction = defines.distraction.none}
+    end)
   end
   scheduler.after(M.SCAN_TICKS + (un * 29) % 120, "militia.scan", {un = un})
 end

@@ -298,7 +298,12 @@ local function apply(pi, kind, target)
       end
       local resolved = cmd.kind ~= "attack" or (cmd.target and cmd.target.valid)
       local engine = nil
-      if resolved then
+      if not resolved and cmd.kind == "attack" then
+        local fallback = model.command_for(model.ORDERS.ATTACK_MOVE, {position = pos, radius = 8})
+        local ok_engine, built = pcall(engine_command.to_engine, fallback)
+        if ok_engine then engine = built; resolved = true end
+      end
+      if not engine and resolved then
         local ok_engine, built = pcall(engine_command.to_engine, cmd)
         if ok_engine then engine = built end
       end

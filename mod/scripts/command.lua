@@ -447,4 +447,11 @@ end
 events.on(defines.events.on_player_left_game, disconnect)
 events.on(defines.events.on_player_removed, disconnect)
 
+-- Destroyed (non-death) units must not linger in selections/leases. mortality.lua handles deaths; this
+-- covers the remaining object-destroyed path. died() is idempotent.
+events.on(defines.events.on_object_destroyed, function(ev)
+  local un = ev.useful_id
+  if un and storage.command then died(un) end
+end)
+
 return M

@@ -68,4 +68,26 @@ describe("armory equipped claims", function()
     _G.defines = saved_defines
     if not ok then error(err, 2) end
   end)
+
+  it("an unmanned armory does not issue gear", function()
+    local ok, err = pcall(function()
+      _G.defines = {inventory = {chest = 1}}
+      _G.storage = {unit_state = {}}
+      local a = {entity = {valid = true, unit_number = 1, position = {x = 0, y = 0},
+        get_inventory = function()
+          return {get_contents = function() return {{name = "pistol", count = 1, quality = "normal"}} end}
+        end}, equipped = {}, limit = 0}
+      local colony = {id = 1, colonists = {}, armories = {[1] = a}}
+      local got, grants = armory.gear_source(colony, {x = 0, y = 0}, function(counts)
+        if (counts["pistol"] or 0) > 0 then return {{item = "pistol", count = 1}} end
+        return {}
+      end)
+      eq(got, nil, "limit 0 armory must not issue gear")
+      eq(#grants, 0)
+    end)
+
+    _G.storage = saved_storage
+    _G.defines = saved_defines
+    if not ok then error(err, 2) end
+  end)
 end)

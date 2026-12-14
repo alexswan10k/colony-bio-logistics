@@ -106,13 +106,15 @@ end
 function M.gear_source(colony, pos, wanted_fn)
   local best, best_d2, best_grants
   for _, a in ipairs(M.list(colony)) do
-    local p = a.entity.position
-    local dx, dy = p.x - pos.x, p.y - pos.y
-    local d2 = dx * dx + dy * dy
-    if d2 <= M.EQUIP_RANGE * M.EQUIP_RANGE and (not best_d2 or d2 <= best_d2) then
-      local counts, quals = M.contents(a)
-      local grants = armour.draw_gear(counts, wanted_fn(counts, quals))
-      if #grants > 0 then best, best_d2, best_grants = a, d2, grants end
+    if (a.limit or 0) > 0 then
+      local p = a.entity.position
+      local dx, dy = p.x - pos.x, p.y - pos.y
+      local d2 = dx * dx + dy * dy
+      if d2 <= M.EQUIP_RANGE * M.EQUIP_RANGE and (not best_d2 or d2 <= best_d2) then
+        local counts, quals = M.contents(a)
+        local grants = armour.draw_gear(counts, wanted_fn(counts, quals))
+        if #grants > 0 then best, best_d2, best_grants = a, d2, grants end
+      end
     end
   end
   return best, best_grants or {}

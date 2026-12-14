@@ -188,7 +188,7 @@ local function sync_alerts(colony, problems)
           if p and p.valid then
             pcall(function()
               p.remove_alert{entity = pr.entity, type = defines.alert_type.custom}
-              p.add_custom_alert(pr.entity, {type = "item", name = pr.icon}, pr.message, true)
+              p.add_custom_alert(pr.entity, pr.icon, pr.message, true)
             end)
           end
         end
@@ -219,8 +219,11 @@ function M.update(colony)
     if not (e and e.valid) then return end
     set_status(e, r.level, label)
     local un = e.unit_number
-    if r.level == "red" and icon and prototypes.item[icon] and un then
-      problems[un] = {entity = e, icon = icon, message = label}
+    if r.level == "red" and icon and un then
+      local signal_type = prototypes.item[icon] and "item" or (prototypes.entity and prototypes.entity[icon] and "entity")
+      if signal_type then
+        problems[un] = {entity = e, icon = {type = signal_type, name = icon}, message = label}
+      end
     end
   end
   for _, h in ipairs(list(colony_mod.house_list(colony))) do

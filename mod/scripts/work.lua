@@ -2560,6 +2560,13 @@ function M.assign(colony, un)
       M.go(e, dp, 0.5)
       return
     end
+    if is_child(un) then
+      if not e.destructible then e.destructible = true end
+      storage.unit_state[un] = {colony_id = colony.id, job = "child", state = "child"}
+      M.set_label(e, "child", true)
+      clear_carry_sprite(un)
+      return
+    end
   else
     if not e.destructible then e.destructible = true end
     local house = colony_mod.house_of_colonist(colony, un)

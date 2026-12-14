@@ -53,9 +53,9 @@ local function walk_home(colony, un)
   if colony.locks then colony.locks[un] = nil end
   colony.pop_cache, colony.pop_tick = nil, nil
   if e and e.valid then e.destroy() end
+  release_beds(rec and rec.home, 1)
   local home = rec and storage.colonies[rec.home]
   if home and home.hall.valid then
-    release_beds(rec.home, 1)
     colony_mod.spawn_colonist(home)
     return true
   end

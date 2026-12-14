@@ -127,6 +127,33 @@ describe("militia adapter", function()
     militia.spend_engagement(colony, st)
     eq(st.gear.uses, 3, "engagement end spends one use")
   end)
+
+  it("ends a militia fight when the target leaves the local range", function()
+    scheduled = {}
+    local hall = {
+      valid = true,
+      get_inventory = function() return {get_contents = function() return {} end} end,
+      remove_item = function() return 0 end,
+      insert = function() end,
+    }
+    local e = {
+      valid = true, name = "colony-militia", unit_number = 3,
+      position = {x = 0, y = 0}, force = "player",
+      surface = {find_entities_filtered = function() return {} end},
+      commandable = {set_command = function() end},
+    }
+    local target = {valid = true, health = 100, position = {x = 100, y = 0}, damage = function() end}
+    local st = {colony_id = 1, job = "militia", state = "militia-fight",
+      gear = {weapon = "colony-bow", uses = 2, ammo_count = 0}, site = target, attempts = 1}
+    local colony = {id = 1, colonists = {[3] = e}, hall = hall}
+    _G.storage = {colonies = {[1] = colony}, unit_state = {[3] = st}}
+    _G.game = {tick = 0}
+
+    handlers["militia.strike"]({un = 3})
+    eq(st.state, "militia-hold", "fight ends when target is out of range")
+    eq(st.site, nil, "target cleared")
+    eq(st.gear.uses, 3, "engagement spend happens once on disengage")
+  end)
 end)
 
 -- Leave the shared test process as we found it.

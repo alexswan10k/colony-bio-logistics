@@ -423,7 +423,12 @@ local function strike(d)
   end
   -- Only land a scripted strike inside the unit's attack range; the engine command walks it into range.
   local dx, dy = target.position.x - e.position.x, target.position.y - e.position.y
-  if dx * dx + dy * dy <= M.ATTACK_RANGE * M.ATTACK_RANGE then
+  local d2 = dx * dx + dy * dy
+  if d2 > (M.RANGE + 8) * (M.RANGE + 8) then
+    end_engagement(colony, d.un, st)
+    return
+  end
+  if d2 <= M.ATTACK_RANGE * M.ATTACK_RANGE then
     local damage, dtype = militia_model.engage(st.gear)
     -- Dot form passes all five params (damage, force, type, source, cause); colon would add a 6th self arg.
     target.damage(damage, e.force, dtype, e, e)   -- cause = militia: on_entity_died attribution stays honest

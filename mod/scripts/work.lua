@@ -3166,15 +3166,21 @@ scheduler.register("work.sleep_check", function(d)
   local colony = storage.colonies[st.colony_id]
   local e = colony and colony.colonists and colony.colonists[d.un]
   if not (colony and e and e.valid) then return end
-  local house = st.house or colony_mod.house_of_colonist(colony, d.un)
+  local house = st.house
+  if not (house and house.valid) then house = colony_mod.house_of_colonist(colony, d.un) end
   if M.is_sleep_time(e.surface) then
     if house and house.valid then
+      st.house = house
       e.teleport(house.position)
       e.destructible = false
       popup(house.surface, house.position, "💤")
+      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
+      scheduler.after(180 + (d.un * 13) % 120, "work.sleep_check", d)
+    else
+      e.destructible = true
+      st.state = "idle"
+      M.assign(colony, d.un)
     end
-    e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
-    scheduler.after(180 + (d.un * 13) % 120, "work.sleep_check", d)
   else
     M.wake_up(colony, d.un, e)
   end

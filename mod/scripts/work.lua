@@ -3160,6 +3160,9 @@ function M.wake_up(colony, un, e)
   else
     popup(e.surface, e.position, "☀️")
   end
+  clear_label(un)
+  clear_carry_sprite(un)
+  st.house = nil
   st.state = "idle"
   M.assign(colony, un)
 end
@@ -3182,6 +3185,9 @@ scheduler.register("work.sleep_check", function(d)
       scheduler.after(180 + (d.un * 13) % 120, "work.sleep_check", d)
     else
       e.destructible = true
+      clear_label(d.un)
+      clear_carry_sprite(d.un)
+      st.house = nil
       st.state = "idle"
       M.assign(colony, d.un)
     end

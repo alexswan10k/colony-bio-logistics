@@ -79,4 +79,47 @@ describe("work sleep recovery", function()
 
     work.assign = real_assign
   end)
+
+  it("normalizes a to_bed colonist when sleep_check preempts with a valid house", function()
+    local env = mock.install()
+    env = env.reset()
+    require("scripts.store").init()
+    local work = require("scripts.work")
+
+    local assigned = 0
+    local real_assign = work.assign
+    work.assign = function() assigned = assigned + 1 end
+
+    local stop_cmd = nil
+    local e = {
+      valid = true,
+      unit_number = 42,
+      position = {x = 1, y = 2},
+      surface = {name = "nauvis", index = 1, daytime = 0.5, dark = true},
+      destructible = true,
+      commandable = { set_command = function(cmd) stop_cmd = cmd end },
+    }
+    e.teleport = function(pos) e.position = {x = pos.x or pos[1], y = pos.y or pos[2]} end
+
+    local house = {valid = true, position = {x = 10, y = 20}, surface = e.surface}
+    local colony = {id = 1, colonists = {[42] = e}}
+    storage.colonies[1] = colony
+    storage.unit_state[42] = {colony_id = 1, job = "chop", state = "to_bed", house = house}
+    storage.unit_labels[42] = {obj = {valid = true, destroy = function() end, text = "going to bed 🏠"}, mode = "always"}
+    storage.carry_sprites[42] = {obj = {valid = true, destroy = function() end}}
+
+    storage.scheduled[game.tick] = {{handler = "work.sleep_check", data = {un = 42}}}
+    env.fire(defines.events.on_tick, {tick = game.tick})
+
+    local st = storage.unit_state[42]
+    eq(st.state, "sleeping", "to_bed should be normalized to sleeping")
+    eq(st.house, house, "house ref should remain")
+    eq(e.destructible, false, "colonist should be asleep/indestructible")
+    eq(storage.unit_labels[42], nil, "going-to-bed label should be cleared")
+    eq(storage.carry_sprites[42], nil, "carry sprite should be cleared")
+    eq(assigned, 0, "assign should not be called")
+    truthy(stop_cmd, "stop command should be issued")
+
+    work.assign = real_assign
+  end)
 end)

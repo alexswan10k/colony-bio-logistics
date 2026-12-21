@@ -3323,10 +3323,10 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     return
   end
   if st.state == "to_bed" then
-    st.state = "sleeping"
     local e = unit_entity(colony, ev.unit_number)
     local house = st.house or (colony and colony_mod.house_of_colonist(colony, ev.unit_number))
     if e and e.valid and house and house.valid then
+      st.state = "sleeping"
       e.teleport(house.position)
       e.destructible = false
       e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
@@ -3335,9 +3335,12 @@ events.on(defines.events.on_ai_command_completed, function(ev)
       popup(house.surface, house.position, "💤")
       scheduler.after(180 + (ev.unit_number * 13) % 120, "work.sleep_check", {un = ev.unit_number})
     elseif e and e.valid then
-      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
+      e.destructible = true
       clear_label(ev.unit_number)
-      scheduler.after(180 + (ev.unit_number * 13) % 120, "work.sleep_check", {un = ev.unit_number})
+      clear_carry_sprite(ev.unit_number)
+      st.state = "idle"
+      st.house = nil
+      M.assign(colony, ev.unit_number)
     end
     return
   end

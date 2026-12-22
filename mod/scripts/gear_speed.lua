@@ -37,7 +37,7 @@ function M.apply(colony)
   local changed = 0
 
   for un, e in pairs(colony.colonists) do
-    if e and e.valid and e.name == "colony-colonist" then
+    if e and e.valid and (e.name == "colony-colonist" or e.name == "colony-militia") then
       local st = storage.unit_state and storage.unit_state[un]
       local factor = (st and st.trailer) and trailer.SPEED or 1
       local live = live_speed(e)

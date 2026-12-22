@@ -22,9 +22,12 @@ militia.distraction_cooldown = data.raw["unit"]["colony-colonist"].distraction_c
 
 if militia.attack_parameters then
   local ap = table.deepcopy(militia.attack_parameters)
-  local effects = ap.ammo_type and ap.ammo_type.action and ap.ammo_type.action.action_delivery
-  if effects and effects.target_effects and effects.target_effects.damage then
-    effects.target_effects.damage.amount = 1   -- baseline only; script damage is the real hit
+  if ap.ammo_type then
+    -- Factorio reads singleton and array trigger shapes back as arrays. Replace the inherited biter shot
+    -- explicitly: a 1-damage baseline, with scripts.militia applying the real weapon damage separately.
+    ap.ammo_type.action = {type = "direct",
+      action_delivery = {type = "instant",
+        target_effects = {type = "damage", damage = {amount = 1, type = "physical"}}}}
   end
   militia.attack_parameters = ap
 end

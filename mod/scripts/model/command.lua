@@ -25,6 +25,7 @@ M.PROTECTED = {
   to_shelter = true, sheltered = true, exposed = true,
   to_platform = true, waiting_train = true,
   driving = true, to_park = true,
+  visiting = true,
 }
 -- States that are a colonist doing ordinary colony work. A colonist in any other non-nil state is refused
 -- (fail closed), so a future subsystem's new trip state cannot be silently corrupted by an order.
@@ -95,7 +96,7 @@ end
 -- What the adapter must undo before it overwrites unit_state. Pure data; the input is never mutated.
 -- `work.release` handles carry/claim/car/trailer; hut slot, sprite and label belong to the command adapter.
 function M.abort_intents(st)
-  st = st or {}
+  if type(st) ~= "table" then st = {} end
   return {
     release_carry = st.carry ~= nil,
     free_hut_slot = st.hut ~= nil,
@@ -123,11 +124,12 @@ end
 function M.command_for(kind, target)
   target = target or {}
   local dest = target.position or target.destination or {x = 0, y = 0}
+  local x, y = dest.x or 0, dest.y or 0
   if kind == M.ORDERS.MOVE then
-    return {kind = "go_to_location", destination = {x = dest.x, y = dest.y},
+    return {kind = "go_to_location", destination = {x = x, y = y},
       radius = target.radius or 1.5, distraction = "none"}
   elseif kind == M.ORDERS.ATTACK_MOVE then
-    return {kind = "attack_area", destination = {x = dest.x, y = dest.y},
+    return {kind = "attack_area", destination = {x = x, y = y},
       radius = target.radius or 8, distraction = "by_enemy"}
   elseif kind == M.ORDERS.ATTACK then
     return {kind = "attack", target_un = target.enemy_un, distraction = "none"}
@@ -135,32 +137,39 @@ function M.command_for(kind, target)
   return {kind = "stop", ticks_to_wait = 0, distraction = "none"}
 end
 
--- ctx = {colonies = {[un]=colony_id}, jobs = {[un]=job}, owner = player_index}. STOP releases rather than
--- leases, so it returns no states; the adapter drops any existing lease for those units.
+-- ctx = {colonies = {[un]=colony_id}, jobs = {[un]=job}, owner = player_index}. STOP (and unknown kinds,
+-- which fall back to a stop command) releases rather than leases, so it returns no states; the adapter drops
+-- any existing lease for those units.
 function M.plan(selection, kind, target, tick, ctx)
   ctx, target, tick = ctx or {}, target or {}, tick or 0
   local states, commands = {}, {}
   local stop = kind == M.ORDERS.STOP
+  local colonies, jobs, owner
+  if not stop then
+    colonies, jobs, owner = ctx.colonies, ctx.jobs, ctx.owner
+  end
   for _, un in ipairs(to_list(selection)) do
-    if not stop then
+    local cmd = M.command_for(kind, target)
+    local is_stop = stop or (cmd and cmd.kind == "stop")
+    if not is_stop then
       states[un] = {
-        colony_id = ctx.colonies and ctx.colonies[un] or nil,
-        job = ctx.jobs and ctx.jobs[un] or "idle",
+        colony_id = colonies and colonies[un] or nil,
+        job = jobs and jobs[un] or "idle",
         state = "commanded", order = kind, until_tick = tick + M.LEASE_TICKS,
-        lease_owner = ctx.owner,
+        lease_owner = owner,
       }
     end
-    commands[un] = M.command_for(kind, target)
+    commands[un] = cmd
   end
   return {states = states, commands = commands}
 end
 
 function M.is_commanded(st)
-  return st ~= nil and st.state == "commanded"
+  return type(st) == "table" and st.state == "commanded"
 end
 
 function M.expired(st, tick)
-  return M.is_commanded(st) and tick >= (st.until_tick or 0)
+  return M.is_commanded(st) and type(tick) == "number" and tick >= (st.until_tick or 0)
 end
 
 -- The adapter normalises defines.behavior_result to "success"/"fail"/"in_progress"/"deleted" before calling.
@@ -185,9 +194,13 @@ end
 -- `markers` and `watchdog` pass through unchanged, and the input is never mutated.
 function M.forget_unit(data, un)
   data = data or {}
-  local out = {selection = {}, markers = data.markers or {}, owner = {}, leased = {},
+  local selection = type(data.selection) == "table" and data.selection or {}
+  local owner = type(data.owner) == "table" and data.owner or {}
+  local leased = type(data.leased) == "table" and data.leased or {}
+  local markers = type(data.markers) == "table" and data.markers or {}
+  local out = {selection = {}, markers = markers, owner = {}, leased = {},
     watchdog = data.watchdog, changed = {}}
-  for pi, sel in pairs(data.selection or {}) do
+  for pi, sel in pairs(selection) do
     local list = to_list(sel)
     local kept = {}
     for _, u in ipairs(list) do
@@ -196,11 +209,50 @@ function M.forget_unit(data, un)
     out.selection[pi] = kept
     if #kept ~= #list then out.changed[#out.changed + 1] = pi end
   end
-  for u, owner in pairs(data.owner or {}) do
-    if u ~= un then out.owner[u] = owner end
+  for u, o in pairs(owner) do
+    if u ~= un then out.owner[u] = o end
   end
-  for u in pairs(data.leased or {}) do
+  for u in pairs(leased) do
     if u ~= un then out.leased[u] = true end
+  end
+  table.sort(out.changed)
+  return out
+end
+
+-- Plain-data migration when a commanded/selected unit is swapped to a new entity (militia conversion or
+-- demobilisation). Unit numbers change on swap; selections, leases and ownership must follow or the player
+-- loses the selection and the watchdog releases the live lease as "stale".
+function M.renumber(data, old, new)
+  data = data or {}
+  local selection = type(data.selection) == "table" and data.selection or {}
+  local owner = type(data.owner) == "table" and data.owner or {}
+  local leased = type(data.leased) == "table" and data.leased or {}
+  local markers = type(data.markers) == "table" and data.markers or {}
+  local out = {selection = {}, markers = markers, owner = {}, leased = {},
+    watchdog = data.watchdog, changed = {}}
+  if not old or not new or old == new then
+    out.selection, out.owner, out.leased = selection, owner, leased
+    return out
+  end
+  for pi, sel in pairs(selection) do
+    local list = to_list(sel)
+    local kept, seen, changed = {}, {}, false
+    for _, u in ipairs(list) do
+      local v = (u == old) and new or u
+      if v == new and u == old then changed = true end
+      if not seen[v] then seen[v] = true; kept[#kept + 1] = v end
+    end
+    table.sort(kept)
+    out.selection[pi] = kept
+    if changed then out.changed[#out.changed + 1] = pi end
+  end
+  for u, o in pairs(owner) do
+    local v = (u == old) and new or u
+    if out.owner[v] == nil then out.owner[v] = o end
+  end
+  for u in pairs(leased) do
+    local v = (u == old) and new or u
+    out.leased[v] = true
   end
   table.sort(out.changed)
   return out
@@ -210,27 +262,30 @@ end
 -- `released` are unit numbers whose leases that player owned and must now be handed back to work.
 function M.drop_player(data, pi)
   data = data or {}
-  local out = {selection = {}, markers = {}, owner = {}, released = {},
-    markers_removed = data.markers and data.markers[pi] or {}}
-  for idx, sel in pairs(data.selection or {}) do
+  local selection = type(data.selection) == "table" and data.selection or {}
+  local markers = type(data.markers) == "table" and data.markers or {}
+  local owner = type(data.owner) == "table" and data.owner or {}
+  local leased = type(data.leased) == "table" and data.leased or {}
+  local out = {selection = {}, markers = {}, owner = {}, leased = {}, released = {},
+    markers_removed = markers[pi] or {}, watchdog = data.watchdog}
+  for idx, sel in pairs(selection) do
     if idx ~= pi then out.selection[idx] = sel end
   end
-  for idx, marks in pairs(data.markers or {}) do
-    if idx ~= pi then out.markers[idx] = marks end
+  for idx, m in pairs(markers) do
+    if idx ~= pi then out.markers[idx] = m end
   end
-  local released
-  for un, owner in pairs(data.owner or {}) do
-    if owner == pi then
-      released = released or {}
+  local released = out.released
+  for un, o in pairs(owner) do
+    if o == pi then
       released[#released + 1] = un
     else
-      out.owner[un] = owner
+      out.owner[un] = o
     end
   end
-  if released then
-    table.sort(released)
-    out.released = released
+  for un in pairs(leased) do
+    if out.owner[un] then out.leased[un] = true end
   end
+  if #released > 0 then table.sort(released) end
   return out
 end
 

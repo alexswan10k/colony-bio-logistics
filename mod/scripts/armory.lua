@@ -106,13 +106,15 @@ end
 function M.gear_source(colony, pos, wanted_fn)
   local best, best_d2, best_grants
   for _, a in ipairs(M.list(colony)) do
-    local p = a.entity.position
-    local dx, dy = p.x - pos.x, p.y - pos.y
-    local d2 = dx * dx + dy * dy
-    if d2 <= M.EQUIP_RANGE * M.EQUIP_RANGE and (not best_d2 or d2 <= best_d2) then
-      local counts, quals = M.contents(a)
-      local grants = armour.draw_gear(counts, wanted_fn(counts, quals))
-      if #grants > 0 then best, best_d2, best_grants = a, d2, grants end
+    if (a.limit or 0) > 0 then
+      local p = a.entity.position
+      local dx, dy = p.x - pos.x, p.y - pos.y
+      local d2 = dx * dx + dy * dy
+      if d2 <= M.EQUIP_RANGE * M.EQUIP_RANGE and (not best_d2 or d2 <= best_d2) then
+        local counts, quals = M.contents(a)
+        local grants = armour.draw_gear(counts, wanted_fn(counts, quals))
+        if #grants > 0 then best, best_d2, best_grants = a, d2, grants end
+      end
     end
   end
   return best, best_grants or {}
@@ -139,8 +141,25 @@ function M.clear_equipped(colony, un)
   end
 end
 
+--- Militia conversion swaps the live entity to a new unit number. Move Armory equipment claims so the
+--- aura/post count stays correct and the post is not double-issued.
+---@param colony table
+---@param old integer|nil
+---@param new integer|nil
+function M.renumber(colony, old, new)
+  if not (colony and old and new and old ~= new) then return end
+  local armories = colony.armories
+  if type(armories) ~= "table" then return end
+  for _, a in pairs(armories) do
+    if a and a.equipped and a.equipped[old] then
+      a.equipped[old] = nil
+      a.equipped[new] = true
+    end
+  end
+end
+
 --- Equipped militia currently answered by this Armory. Stale claims are pruned lazily (no per-tick sweep):
---- a claim lives only while the unit is an on-duty militia whose gear still names this Armory as its source.
+--- a claim lives only while an on-duty militia still holds weapon/armour sourced from this Armory.
 ---@param colony table
 ---@param a table
 ---@return integer
@@ -151,10 +170,18 @@ function M.equipped_count(colony, a)
     local st = storage.unit_state and storage.unit_state[un]
     local e = colony.colonists and colony.colonists[un]
     local gear = st and st.gear
-    if st and st.job == "militia" and gear and gear.source_armory == a.entity.unit_number
-        and e and e.valid and (st.state == "militia-hold" or st.state == "militia-fight") then
+    local weapon_source = gear and gear.weapon_source_armory
+    if weapon_source == nil and gear then weapon_source = gear.source_armory end   -- saved games
+    local armour_source = gear and gear.armour_source_armory
+    if armour_source == nil and gear then armour_source = gear.source_armory end   -- saved games
+    local armory_un = a.entity and a.entity.unit_number
+    local weapon_from_armory = gear and gear.weapon and weapon_source == armory_un
+    local armour_from_armory = gear and gear.armour and armour_source == armory_un
+    local live_from_armory = st and st.job == "militia" and e and e.valid
+      and (weapon_from_armory or armour_from_armory)
+    if live_from_armory and (st.state == "militia-hold" or st.state == "militia-fight") then
       n = n + 1
-    else
+    elseif not live_from_armory then
       a.equipped[un] = nil
     end
   end
@@ -221,6 +248,23 @@ function M.mitigate(ev)
   e.health = hp + math.min(healed, cap)
 end
 
+local function endgame_unlocked(colony)
+  local force = colony and colony.hall and colony.hall.valid and colony.hall.force
+  local data = force and force.technologies and force.technologies["colony-bio-ecological-data"]
+  if not (data and data.researched) then return nil end
+  local unlocked = {}
+  for _, item in ipairs(armour.ENDGAME) do unlocked[item] = true end
+  return unlocked
+end
+
+--- Restock targets for this Armory, including endgame armour only when researched.
+---@param a table
+---@param colony table
+---@return table[] {item=, count=}
+function M.targets(a, colony)
+  return armour.armory_targets((a and a.limit) or 0, endgame_unlocked(colony))
+end
+
 --- Requester offer for the gear haul band. A limit of 0 emits nothing at all (no nagging, no hauler trips).
 ---@param a table armory record
 ---@param colony table
@@ -230,16 +274,7 @@ function M.offer(a, colony)
   local limit = a.limit or 0
   if limit <= 0 then return nil end
   local contents = M.contents(a)
-  -- Endgame armour is only requested once Bio-Ecological Data is researched; before that the haul rows are
-  -- exactly what they always were (#69).
-  local unlocked = nil
-  local force = colony.hall and colony.hall.valid and colony.hall.force
-  local data = force and force.technologies and force.technologies["colony-bio-ecological-data"]
-  if data and data.researched then
-    unlocked = {}
-    for _, item in ipairs(armour.ENDGAME) do unlocked[item] = true end
-  end
-  local demands = armour.restock_deficit(contents, armour.armory_targets(limit, unlocked), a.inflight)
+  local demands = armour.restock_deficit(contents, M.targets(a, colony), a.inflight)
   if #demands == 0 then return nil end
   return {kind = "supply", armory = a, entity = a.entity, pos = a.entity.position,
     priority = haul_plan.PRIORITY.tools, building_priority = a.priority or 3,

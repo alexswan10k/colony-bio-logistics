@@ -237,7 +237,8 @@ function M.hut_reason(h, def, tools, workers)
   end
   -- Supply-gated huts (#81, #97): no tool at all, or a tool *and* an input (the Forester's Hut plants with wood
   -- from its own chest), so `requires` names what the hut is actually waiting for.
-  local inputs_missing = (colony ~= nil and workers == 0) and work.hut_inputs_missing(colony, h) or false
+  local inputs_missing = colony ~= nil and work.hut_inputs_missing(colony, h) or false
+  if inputs_missing then sites = nil end   -- missing inputs outranks a stale/current no-sites scan
   local met, quota_item
   if colony then met, quota_item = work.hut_quota_met(colony, h) end
   local nothing = colony ~= nil and h.entity.name == "colony-toolsmith" and #work.toolsmith_wanted(colony) == 0
@@ -543,7 +544,7 @@ local function fill_armory(frame, a, colony)
   if limit <= 0 then frame.add{type = "label", caption = {"colony-gui.armory-inert"}} end
   frame.add{type = "line"}
   local contents = armory.contents(a)
-  for _, target in ipairs(armour.armory_targets(limit)) do
+  for _, target in ipairs(armory.targets(a, colony)) do
     local have = contents[target.item] or 0
     local incoming = a.inflight[target.item] or 0
     frame.add{type = "label", caption = "[item=" .. target.item .. "] " .. have .. " / " .. target.count
@@ -574,7 +575,7 @@ scheduler.register("gui.refresh_armory", function(d)
   if not a then return end
   local contents = armory.contents(a)
   local sig = {a.limit, armory.equipped_count(colony, a)}
-  for _, target in ipairs(armour.armory_targets(a.limit or 0)) do
+  for _, target in ipairs(armory.targets(a, colony)) do
     sig[#sig + 1] = contents[target.item] or 0
     sig[#sig + 1] = a.inflight[target.item] or 0
   end

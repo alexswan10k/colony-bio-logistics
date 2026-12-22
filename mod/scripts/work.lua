@@ -2493,28 +2493,36 @@ function M.assign(colony, un)
   -- Waiting inside a Motor Pool while its truck works: the truck decides when the shift ends.
   if st and st.state == "driving" and storage.trucks and storage.trucks[st.truck] then return end
   -- Bound for (or waiting at) a Passenger Platform: the next train decides (scripts/transit.lua).
-  if st and (st.state == "to_platform" or st.state == "waiting_train") and st.platform and st.platform.entity.valid then
+  -- A returning tourist keeps its markers until tourism cleans it up, even if the platform is gone.
+  if st and (st.state == "to_platform" or st.state == "waiting_train")
+      and (st.tourist_return or (st.platform and st.platform.entity.valid)) then
     return
   end
+  -- Visiting tourist (#51): tourism owns the stay and the return trip.
+  if st and st.state == "visiting" then return end
   -- Sheltering from enemies: the alarm decides when it is over (scripts/shelter.lua).
   if st and (st.state == "to_shelter" or st.state == "sheltered") and st.fled_from
       and alarm.covers(colony.alarms, st.fled_from) then return end
   if M.take_cover and colony.alarms and #colony.alarms > 0 and M.take_cover(colony, un, e) then return end
   if st and st.state == "sheltered" then e.destructible = true end   -- its alarm is gone: out and back to work
 
+  local lock = colony.locks and colony.locks[un]
   -- Colonists actively delivering or constructing must NOT have their state wiped by an asynchronous assignment!
-  -- M3 militia states are deliberately NOT in this list: a stale assign must still reach the night block below
-  -- (a militia goes to bed like a guard), and a daytime one reaches the militia delegation, whose adapter
-  -- returns early when the unit is already on duty. No state is wiped by a redundant assign.
+  -- M3 militia hold/idle states are deliberately NOT in this list: a stale assign must still reach the night
+  -- block below (a militia goes to bed like a guard), and a daytime one reaches the militia delegation, whose
+  -- adapter returns early when the unit is already on duty. Active fights are protected during the day while
+  -- still locked to the same job, but night assignments must be able to send fighters to bed.
+  local sleep_time = M.is_sleep_time(e.surface)
   if st and (st.state == "to_construct" or st.state == "building" or st.state == "repairing"
       or st.state == "to_pickup" or st.state == "to_house" or st.state == "to_hut" or st.state == "to_machine"
       or st.state == "to_crate" or st.state == "to_pool" or st.state == "to_tavern"
       or st.state == "to_bin" or st.state == "to_hall" or st.state == "to_site" or st.state == "working"
-      or st.state == "hunting" or st.state == "guarding-fight") then
+      or st.state == "hunting"
+      or (st.state == "guarding-fight" and not sleep_time)
+      or (st.job == "militia" and st.state == "militia-fight" and lock == "militia" and not sleep_time)) then
     return
   end
   if st and st.carry then M.release(st) end
-  local lock = colony.locks and colony.locks[un]
 
   -- M3 militia (#55): unlocking a militia (or switching its lock to another job) must hand it back to the
   -- civilian workforce, with its pure-data gear returned to the hall. Do this BEFORE the night block so the
@@ -2554,6 +2562,15 @@ function M.assign(colony, un)
       M.go(e, dp, 0.5)
       return
     end
+    if is_child(un) then
+      if not e.destructible then e.destructible = true end
+      storage.unit_state[un] = {colony_id = colony.id, job = "child", state = "child"}
+      M.set_label(e, "child", true)
+      clear_carry_sprite(un)
+      return
+    end
+    if not e.destructible then e.destructible = true end
+    clear_carry_sprite(un)
   else
     if not e.destructible then e.destructible = true end
     local house = colony_mod.house_of_colonist(colony, un)
@@ -3143,6 +3160,9 @@ function M.wake_up(colony, un, e)
   else
     popup(e.surface, e.position, "☀️")
   end
+  clear_label(un)
+  clear_carry_sprite(un)
+  st.house = nil
   st.state = "idle"
   M.assign(colony, un)
 end
@@ -3153,15 +3173,27 @@ scheduler.register("work.sleep_check", function(d)
   local colony = storage.colonies[st.colony_id]
   local e = colony and colony.colonists and colony.colonists[d.un]
   if not (colony and e and e.valid) then return end
-  local house = st.house or colony_mod.house_of_colonist(colony, d.un)
+  local house = st.house
+  if not (house and house.valid) then house = colony_mod.house_of_colonist(colony, d.un) end
   if M.is_sleep_time(e.surface) then
     if house and house.valid then
+      st.house = house
+      st.state = "sleeping"
       e.teleport(house.position)
       e.destructible = false
       popup(house.surface, house.position, "💤")
+      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
+      clear_label(d.un)
+      clear_carry_sprite(d.un)
+      scheduler.after(180 + (d.un * 13) % 120, "work.sleep_check", d)
+    else
+      e.destructible = true
+      clear_label(d.un)
+      clear_carry_sprite(d.un)
+      st.house = nil
+      st.state = "idle"
+      M.assign(colony, d.un)
     end
-    e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
-    scheduler.after(180 + (d.un * 13) % 120, "work.sleep_check", d)
   else
     M.wake_up(colony, d.un, e)
   end
@@ -3248,9 +3280,16 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     return
   end
   if st.state == "to_tower" then
+    local e2 = unit_entity(colony, ev.unit_number)
+    local surf = (e2 and e2.valid and e2.surface)
+      or (st.hut and st.hut.entity and st.hut.entity.valid and st.hut.entity.surface)
+    if surf and M.is_sleep_time(surf) then
+      st.state = "idle"
+      M.assign(colony, ev.unit_number)
+      return
+    end
     -- Posted: hold at the door with a stop order; the scan decides who to engage.
     st.state = "guarding"
-    local e2 = unit_entity(colony, ev.unit_number)
     if e2 and e2.valid then
       e2.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
       set_label(e2, M.LABELS.guard, true)
@@ -3260,7 +3299,10 @@ events.on(defines.events.on_ai_command_completed, function(ev)
   end
   if st.job == "guard" and st.state == "guarding-fight" then
     local e2 = unit_entity(colony, ev.unit_number)
-    if ev.result ~= defines.behavior_result.success and st.site and st.site.valid
+    local surf = (e2 and e2.valid and e2.surface)
+      or (st.hut and st.hut.entity and st.hut.entity.valid and st.hut.entity.surface)
+    local night = surf and M.is_sleep_time(surf)
+    if not night and ev.result ~= defines.behavior_result.success and st.site and st.site.valid
         and st.hut and st.hut.entity and st.hut.entity.valid
         and dist2(st.site.position, st.hut.entity.position) <= (garrison.RANGE + 4) ^ 2
         and (st.attempts or 1) < garrison.MAX_ATTEMPTS then
@@ -3270,6 +3312,11 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     -- One engagement just finished (kill or done trying): weapon wear or ammo pays once per engagement.
     use_weapon(st.hut)
     st.site, st.engaged, st.attempts = nil, nil, nil
+    if night then
+      st.state = "idle"
+      M.assign(colony, ev.unit_number)
+      return
+    end
     local dp = e2 and e2.valid and st.hut and st.hut.entity and st.hut.entity.valid
       and (door_point(e2.surface, st.hut.entity) or st.hut.entity.position)
     if e2 and e2.valid and dp and dist2(e2.position, dp) > 3 * 3 then
@@ -3285,10 +3332,10 @@ events.on(defines.events.on_ai_command_completed, function(ev)
     return
   end
   if st.state == "to_bed" then
-    st.state = "sleeping"
     local e = unit_entity(colony, ev.unit_number)
     local house = st.house or (colony and colony_mod.house_of_colonist(colony, ev.unit_number))
     if e and e.valid and house and house.valid then
+      st.state = "sleeping"
       e.teleport(house.position)
       e.destructible = false
       e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
@@ -3297,9 +3344,12 @@ events.on(defines.events.on_ai_command_completed, function(ev)
       popup(house.surface, house.position, "💤")
       scheduler.after(180 + (ev.unit_number * 13) % 120, "work.sleep_check", {un = ev.unit_number})
     elseif e and e.valid then
-      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295, distraction = defines.distraction.none}
+      e.destructible = true
       clear_label(ev.unit_number)
-      scheduler.after(180 + (ev.unit_number * 13) % 120, "work.sleep_check", {un = ev.unit_number})
+      clear_carry_sprite(ev.unit_number)
+      st.state = "idle"
+      st.house = nil
+      M.assign(colony, ev.unit_number)
     end
     return
   end

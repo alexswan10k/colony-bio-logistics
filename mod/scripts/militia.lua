@@ -12,6 +12,9 @@ local armour = require("scripts.model.armour")
 local garrison = require("scripts.model.garrison")
 local M = {}
 
+local command_mod   -- injected by scripts.colony via M.bind_command (cycle-safe)
+function M.bind_command(c) command_mod = c end
+
 -- M.bind stays part of the bind protocol; this adapter needs no colony reference.
 function M.bind() end
 
@@ -47,7 +50,11 @@ end
 -- and recharge are pure armour-model rules, applied by the single damage handler and the scan below.
 local function set_armour(gear, item, q)
   gear.armour, gear.armour_quality = item, q
-  if armour.is_shield(item) then gear.shield = armour.SHIELD_CAPACITY end
+  if armour.is_shield(item) then
+    gear.shield = armour.SHIELD_CAPACITY
+  else
+    gear.shield = nil
+  end
 end
 
 -- Colony stock, with item qualities, read from the Town Hall. Gear is issued from (and ammo spent out of)
@@ -82,17 +89,17 @@ end
 function M.return_gear(colony, st, un)
   local gear = st and st.gear
   if not gear then return end
-  local hall = colony and colony.hall
-  local source = colony and colony.armories and gear.source_armory
-    and colony.armories[gear.source_armory] or nil
-  for _, item in ipairs({gear.weapon, gear.armour}) do
-    if item then
-      -- A mined or full Armory falls back to the hall, so gear is never dropped with its owner.
-      if not (source and armory.put(colony, source, item, 1) > 0) and hall and hall.valid then
-        hall.insert{name = item, count = 1}
-      end
-    end
+  local armories = colony and colony.armories or {}
+  local function return_item(item, source_field)
+    if not item then return end
+    local source_un = gear[source_field]
+    if source_un == nil then source_un = gear.source_armory end   -- saved games predate per-item provenance
+    local source = source_un and armories[source_un] or nil
+    -- `armory.put` tries the source Armory first and falls back to the hall if it is mined/full/absent.
+    armory.put(colony or {}, source, item, 1)
   end
+  return_item(gear.weapon, "weapon_source_armory")
+  return_item(gear.armour, "armour_source_armory")
   st.gear = nil
   if colony then
     armory.clear_equipped(colony, un)
@@ -129,36 +136,56 @@ function M.issue_gear(colony, st, e, opts)
       for _, g in ipairs(grants) do
         if armory.take(a, g.item, g.count) > 0 then
           local q = quals[g.item] or "normal"
+          local source_un = a.entity and a.entity.unit_number or nil
           if militia_model.WEAPONS[g.item] and not gear.weapon then
             gear.weapon, gear.quality, gear.uses, gear.ammo_count = g.item, q, 0, 0
+            gear.weapon_source_armory = source_un
           elseif not gear.armour then
             set_armour(gear, g.item, q)
+            gear.armour_source_armory = source_un
           end
-          gear.source_armory = a.entity.unit_number
           got_source = a
         end
       end
-      if got_source then armory.mark_equipped(colony, e.unit_number, got_source) end
+      local eun = e.unit_number
+      if got_source and a.entity and a.entity.valid and a.entity.unit_number and eun then
+        gear.source_armory = a.entity.unit_number
+        armory.mark_equipped(colony, eun, got_source)
+      end
     end
   end
   -- Hall fills whatever the Armory could not supply (and is the only source for spike-injected gear).
   local counts, quals = hall_stock(colony)
   if not gear.weapon then
     local weapon, wq
-    if opts.weapon then weapon, wq = opts.weapon, opts.quality or "normal"
-    else weapon, wq = militia_model.best_gear(counts, quals) end
-    if weapon then
+    if opts.weapon then
+      weapon, wq = opts.weapon, opts.quality or "normal"
+      -- Injected gear need not come from hall, but consume a matching hall stack when one exists.
       remove_from_hall(colony, weapon, 1)
       gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
+      gear.weapon_source_armory = false
+    else
+      weapon, wq = militia_model.best_gear(counts, quals)
+      if weapon and (remove_from_hall(colony, weapon, 1) or 0) > 0 then
+        gear.weapon, gear.quality, gear.uses, gear.ammo_count = weapon, wq or "normal", 0, 0
+        gear.weapon_source_armory = false
+      end
     end
   end
   if not gear.armour then
     local arm, aq
-    if opts.armour then arm, aq = opts.armour, opts.armour_quality or "normal"
-    else arm, aq = armour.best(counts, quals) end
-    if arm then
+    if opts.armour then
+      arm, aq = opts.armour, opts.armour_quality or "normal"
+      -- Injected gear need not come from hall, but consume a matching hall stack when one exists.
       remove_from_hall(colony, arm, 1)
       set_armour(gear, arm, aq or "normal")
+      gear.armour_source_armory = false
+    else
+      arm, aq = armour.best(counts, quals)
+      if arm and (remove_from_hall(colony, arm, 1) or 0) > 0 then
+        set_armour(gear, arm, aq or "normal")
+        gear.armour_source_armory = false
+      end
     end
   end
   return gear
@@ -196,7 +223,22 @@ local function swap_entity(colony, un, e, st, new_name)
     local t = storage[key]
     if t and t[un] then t[nun] = t[un]; t[un] = nil end
   end
+  local gs = storage.gear_speed
+  local gsr = gs and gs[un]
+  if gsr then
+    gs[un] = nil
+    local applied = (type(gsr.applied) == "number" and gsr.applied > 0) and gsr.applied or 1
+    -- The new entity is a different prototype; keep the exo multiplier but use the new prototype's
+    -- default speed as base so conversion/demobilisation does not bake the old prototype speed in.
+    local live = (new.valid and new.speed) or nil
+    local base = (type(live) == "number" and live > 0) and live or gsr.base
+    if type(base) ~= "number" or base <= 0 then base = 1 end
+    gs[nun] = {base = base, applied = applied}
+    if new.valid then pcall(function() new.speed = base * applied end) end
+  end
   -- colony.away is a commuter COUNT (not a per-unit map), so there is nothing to migrate here.
+  if command_mod then command_mod.renumber(un, nun) end
+  armory.renumber(colony, un, nun)
   script.register_on_object_destroyed(new)
   e.destroy()
   return nun, new
@@ -225,9 +267,11 @@ end
 -- Convert an existing colonist (the real player path: GUI lock -> work.assign -> militia.assign). The swap
 -- migrates storage, then M.init arms and starts the new unit; it is NOT left inert (review finding 1).
 function M.convert(colony, un, e, st)
-  work.release(st)   -- return any carry, undo claims; idempotent for an idle colonist
   local nun, new = swap_entity(colony, un, e, st, "colony-militia")
   if not nun then return nil end
+  if st.hut and st.hut.workers then st.hut.workers[un] = nil end
+  work.release(st)   -- return any carry, undo claims; idempotent for an idle colonist
+  st.hut = nil
   M.init(colony, nun, new, st)
   return nun
 end
@@ -235,9 +279,10 @@ end
 -- Hand a militia back to the workforce: return its gear, swap it to a civilian, and re-assign it so the
 -- player's new lock takes effect. Called by work.assign when the unit is no longer locked to militia.
 function M.demobilize(colony, un, e, st)
-  M.return_gear(colony, st, un)
   local nun = swap_entity(colony, un, e, st, "colony-colonist")
   if not nun then return nil end
+  -- Return gear after a successful swap so a failed demobilize does not strip gear from a still-active militia.
+  M.return_gear(colony, st, nun)
   storage.unit_state[nun] = {colony_id = colony.id, state = "idle"}
   work.clear_label(nun)
   work.assign(colony, nun)
@@ -288,8 +333,9 @@ local function spend_one(colony, st)
   end
 end
 
--- Patrol engagement (M3 Stage 3): the patrol adapter owns the route/lease, but the damage AND the wear are
--- exactly Stage 1's model/militia rules - one scripted strike inside the hitscan range, no new combat rule.
+-- Patrol engagement (M3 Stage 3): the patrol adapter owns the route/lease, but the damage uses exactly
+-- Stage 1's model/militia rules - one scripted strike inside the hitscan range, no new combat rule.
+-- Wear/ammo is spent once per engagement by the patrol adapter on disengage, not per strike.
 function M.patrol_strike(colony, un, st, target)
   if not (colony and st and target and target.valid and target.health > 0) then return false end
   local e = militia_entity(colony, un)
@@ -298,18 +344,31 @@ function M.patrol_strike(colony, un, st, target)
   if dx * dx + dy * dy > M.ATTACK_RANGE * M.ATTACK_RANGE then return false end
   local damage, dtype = militia_model.engage(st.gear)
   target.damage(damage, e.force, dtype, e, e)   -- cause = militia: mortality attribution stays honest
-  spend_one(colony, st)
   return true
+end
+
+-- One completed engagement's wear/ammo spend. Exported so the patrol adapter can spend on disengage/end,
+-- matching regular militia (end_engagement) and guards (one spend per engagement, not per strike).
+function M.spend_engagement(colony, st)
+  spend_one(colony, st)
 end
 
 local function end_engagement(colony, un, st)
   spend_one(colony, st)
   st.site, st.attempts = nil, nil
-  st.state = "militia-hold"
   local e = militia_entity(colony, un)
-  if e and e.valid then
-    e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295,
-      distraction = defines.distraction.none}
+  local surf = e and e.valid and e.surface
+  if surf and work.is_sleep_time(surf) then
+    st.state = "idle"
+    work.assign(colony, un)
+    return
+  end
+  st.state = "militia-hold"
+  if e and e.valid and e.commandable then
+    pcall(function()
+      e.commandable.set_command{type = defines.command.stop, ticks_to_wait = 4294967295,
+        distraction = defines.distraction.none}
+    end)
   end
   scheduler.after(M.SCAN_TICKS + (un * 29) % 120, "militia.scan", {un = un})
 end
@@ -329,8 +388,8 @@ local function scan(d)
     st.gear.shield = armour.shield_recharge(st.gear.shield, M.SCAN_TICKS)
   end
   if not (st.gear and st.gear.weapon) then
-    -- Nothing to fight with: hand the unit back to the workforce rather than leaving a permanent empty post.
-    work.assign(colony, d.un)
+    -- Nothing to fight with: stay idle but keep checking until a replacement weapon reaches stock.
+    scheduler.after(M.SCAN_TICKS + (d.un * 29) % 120, "militia.scan", {un = d.un})
     return
   end
   local pos, r = e.position, M.RANGE
@@ -343,7 +402,7 @@ local function scan(d)
   if pick then
     st.site, st.attempts = pick.entity, 1
     st.state = "militia-fight"
-    work.command_attack(e, pick.entity)
+    pcall(work.command_attack, e, pick.entity)
     scheduler.after(M.STRIKE_TICKS, "militia.strike", {un = d.un})
     return
   end
@@ -358,6 +417,7 @@ local function strike(d)
   if not colony then return end
   local e = militia_entity(colony, d.un)
   if not e then return end
+  if work.is_sleep_time(e.surface) then end_engagement(colony, d.un, st); return end
   local target = st.site
   if not (target and target.valid and target.health > 0) then
     end_engagement(colony, d.un, st)
@@ -365,7 +425,12 @@ local function strike(d)
   end
   -- Only land a scripted strike inside the unit's attack range; the engine command walks it into range.
   local dx, dy = target.position.x - e.position.x, target.position.y - e.position.y
-  if dx * dx + dy * dy <= M.ATTACK_RANGE * M.ATTACK_RANGE then
+  local d2 = dx * dx + dy * dy
+  if d2 > (M.RANGE + 8) * (M.RANGE + 8) then
+    end_engagement(colony, d.un, st)
+    return
+  end
+  if d2 <= M.ATTACK_RANGE * M.ATTACK_RANGE then
     local damage, dtype = militia_model.engage(st.gear)
     -- Dot form passes all five params (damage, force, type, source, cause); colon would add a 6th self arg.
     target.damage(damage, e.force, dtype, e, e)   -- cause = militia: on_entity_died attribution stays honest
